@@ -29,7 +29,7 @@ function readNow(mic: Mic, sound: ScoredSound, voice: VoiceProfile): Reading | n
 
 /**
  * Visual-acoustic biofeedback. In a real R the third resonance drops until it nearly meets the
- * second, so the cloud IS the third and Pipit's hill IS the second: the child brings them together.
+ * second, so the cloud IS the third and Tui's hill IS the second: the child brings them together.
  * For S the kite's height is the pitch of the hiss, with the child's own SH as the low mark.
  */
 export function LiveTarget({ mic, sound, voice, active }: { mic: Mic | null; sound: ScoredSound; voice: VoiceProfile; active: boolean }) {
@@ -50,7 +50,7 @@ export function LiveTarget({ mic, sound, voice, active }: { mic: Mic | null; sou
 
   const y = (h: number) => 225 - h * 160;
   const hit = (now?.hit ?? 0) > 0.6;
-  const label = sound === "r" ? "Bring the cloud down to touch Pipit" : "Blow the kite up high";
+  const label = sound === "r" ? "Bring the cloud down to touch Tui" : "Blow the kite up high";
   return (
     <figure className={`live ${hit ? "live-hit" : ""}`}>
       <svg viewBox="0 0 400 240" role="img" aria-label={label}>
@@ -63,6 +63,10 @@ export function LiveTarget({ mic, sound, voice, active }: { mic: Mic | null; sou
               <circle cx="200" cy="-14" r="19" fill="var(--bird)" />
               <path d="M187-6c4-5 22-5 26 0-2 7-7 11-13 11s-11-4-13-11Z" fill="var(--breast)" />
               <path d="M182-14c-4 5-4 10-1 15 4-2 6-7 6-12ZM218-14c4 5 4 10 1 15-4-2-6-7-6-12Z" fill="var(--wing)" />
+              <circle cx="192.5" cy="-19" r="4.6" fill="#fff" />
+              <circle cx="207.5" cy="-19" r="4.6" fill="#fff" />
+              <circle cx="195" cy="-7" r="3.2" fill="#fff" />
+              <circle cx="205" cy="-7" r="3.2" fill="#fff" />
               <circle cx="192.5" cy="-19" r="2.8" fill="var(--ink)" />
               <circle cx="207.5" cy="-19" r="2.8" fill="var(--ink)" />
               <path d="M195-14c2-4 8-4 10 0l-5 6Z" fill="var(--beak)" />

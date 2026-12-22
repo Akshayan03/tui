@@ -1,4 +1,4 @@
-# Pipit: business plan
+# Tui: business plan
 
 Written 22 December 2026. Sources are linked where a fact is used. Anything marked **assumption** is our own number and needs testing.
 
@@ -6,7 +6,7 @@ Written 22 December 2026. Sources are linked where a fact is used. Anything mark
 
 Children who can't say R or S clearly see a speech therapist for perhaps 30 minutes a week. Change comes from saying the sound correctly many times, and most of that has to happen at home, where nobody can tell the child whether they got it right.
 
-Pipit gives the child a live picture of their own R or S, on an ordinary tablet or laptop. It shows the therapist what happened between visits. Therapists use it free and recommend it. Families pay about $19 a month.
+Tui gives the child a live picture of their own R or S, on an ordinary tablet or laptop. It shows the therapist what happened between visits. Therapists use it free and recommend it. Families pay about $19 a month.
 
 It also gives children who stutter a place to rehearse real conversations, and it never scores how smoothly they talk.
 
@@ -31,7 +31,7 @@ Three people have three different problems:
 
 1. **The core idea has fresh evidence.** A randomized trial with 108 children aged 9 to 15 found that visual biofeedback for R sped up early progress 2.4 times compared with standard motor-based treatment ([NYU](https://steinhardt.nyu.edu/news/children-receiving-biofeedback-speech-therapy-improved-faster-traditional-methods), [study](https://pubs.asha.org/doi/10.1044/2025_JSLHR-25-00700)). Every group improved, and clinicians delivered the treatment. The equipment has mostly lived in clinics.
 2. **AI feedback has early support.** Five participants aged 10 to 19 all improved on R after AI-assisted practice that began with clinician teaching ([Benway and Preston, 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC12379609)). Five people is a signal, not proof.
-3. **A browser can now do this on the device.** Pipit measures sound and turns speech into text without uploading a recording, which matters for children's privacy.
+3. **A browser can now do this on the device.** Tui measures sound and turns speech into text without uploading a recording, which matters for children's privacy.
 4. **The rules just changed.** The amended children's privacy rule treats voiceprints as personal information, and its compliance date passed on 22 April 2026 ([Federal Register](https://www.govinfo.gov/content/pkg/FR-2025-04-22/html/2025-05904.htm)). On-device processing is an advantage over products that upload voices.
 
 ## Who pays, and how it grows
@@ -121,7 +121,7 @@ The field is crowded. Prices are as found in December 2026.
 
 Prices for several of these come from [one comparison article](https://goldpenguin.org/blog/best-ai-speech-therapy-apps-for-kids/), so recheck them before quoting.
 
-**How Pipit differs:**
+**How Tui differs:**
 
 1. It shows the physics of the sound as it happens, instead of a score afterward. That is the part with trial evidence.
 2. It says "I'm not sure" and asks a grown-up, rather than guessing.
@@ -140,9 +140,9 @@ Laws, app store rules and a launch checklist are in the [legal and launch guide]
 | No clinician on the team | Find a speech-language pathologist as co-founder or paid advisor before applying |
 | Children succeed and leave | Sell through therapists, who always have new children |
 | Children's privacy law (COPPA), health privacy (HIPAA), school records (FERPA) | Get a privacy lawyer before the pilot. The checkbox in the prototype is **not** legally sufficient parental consent |
-| **The speech check sounds like a diagnosis** | It names patterns, a parent decides, and it points to a clinician. Never call it a screening test or a diagnosis. This feature moves Pipit closest to medical device rules, so ask a regulatory lawyer about it first, and have the clinical advisor approve its sentences and rules |
+| **The speech check sounds like a diagnosis** | It names patterns, a parent decides, and it points to a clinician. Never call it a screening test or a diagnosis. This feature moves Tui closest to medical device rules, so ask a regulatory lawyer about it first, and have the clinical advisor approve its sentences and rules |
 | Medical device rules | An anti-stammering device is Class I and exempt from premarket notification ([21 CFR 874.5840](https://www.law.cornell.edu/cfr/text/21/874.5840)). We found no guidance specific to speech apps. Say "practice", never "screen", "treat" or "cure", and ask a regulatory lawyer |
-| Advertising claims | Quote the R trial as evidence for the *method*. It isn't evidence for Pipit |
+| Advertising claims | Quote the R trial as evidence for the *method*. It isn't evidence for Tui |
 | New state laws on AI chatbots and minors, several starting 1 January 2027 | AI replies stay as an option a parent turns on. Legal and child-safety review come before any real child uses them, and some states may get the written conversations only ([legal guide](LEGAL.md#before-ai-talks-with-a-real-child)) |
 | A child says something worrying in Talk Time | The app stops the scene and flags it. Before launch this needs separate therapist logins, a written policy and expert review |
 | Speech recognition is worse for children and for people who stutter ([study](https://arxiv.org/html/2405.06150v1)) | Never judge a child by what the recognizer heard. Always offer tap answers |
@@ -176,7 +176,7 @@ Replace anything in brackets, and don't submit a number you can't back up.
 > Speech practice for kids that shows their R and S
 
 **What is your company going to make?**
-> Kids who say "wabbit" for "rabbit" get about 30 minutes of therapy a week and then practice at home, where nobody can tell them if they got it right. Pipit shows a child their own R or S as a moving picture while they talk, on any tablet. Their therapist sees what happened between visits. Therapists use it free and families pay $19 a month.
+> Kids who say "wabbit" for "rabbit" get about 30 minutes of therapy a week and then practice at home, where nobody can tell them if they got it right. Tui shows a child their own R or S as a moving picture while they talk, on any tablet. Their therapist sees what happened between visits. Therapists use it free and families pay $19 a month.
 
 **Why this idea? How do you know people need it?**
 > [Your real connection to this problem.] We interviewed [N] therapists. [N] said [the exact thing you heard most often].

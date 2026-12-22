@@ -18,6 +18,9 @@ const voicesReady = (): Promise<unknown> =>
 
 let turn = 0;
 
+/** Some voices spell the name out as letters. Text being followed word by word keeps its exact length. */
+export const sayable = (text: string) => text.replace(/\bTui\b/g, "Tooey");
+
 /** Speaks aloud with the device's own voice. Resolves when finished, or at once if speech is unavailable. */
 export async function speak(text: string, options: { rate?: number; onWord?: (charIndex: number) => void } = {}): Promise<void> {
   if (!("speechSynthesis" in window)) return;
@@ -28,7 +31,7 @@ export async function speak(text: string, options: { rate?: number; onWord?: (ch
   // The words are always on screen too, so silence is better than a voice that sends them away.
   if (!voice || mine !== turn) return;
   return new Promise((resolve) => {
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(options.onWord ? text : sayable(text));
     u.voice = voice;
     u.lang = "en-US";
     u.rate = options.rate ?? 0.85;

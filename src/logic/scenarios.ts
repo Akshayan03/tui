@@ -6,7 +6,7 @@ export interface Scenario {
   emoji: string;
   /** The everyday skill being rehearsed. */
   skill: string;
-  /** Who Pipit plays, for the AI. */
+  /** Who Tui plays, for the AI. */
   role: string;
   /** The same, for the child: "I will play ...". */
   pretend: string;
@@ -73,13 +73,13 @@ const UNFIT = new RegExp([
 export const unfit = (reply: string): boolean => UNFIT.test(reply.replaceAll("\u2019", "'"));
 
 /** Said and shown before every scene. */
-export const introFor = (s: Scenario): string => `Let's pretend! I am Pipit, a computer, not a person. I will play ${s.pretend}.`;
+export const introFor = (s: Scenario): string => `Let's pretend! I am Tui, a computer, not a person. I will play ${s.pretend}.`;
 
 export function scriptedReply(req: TalkRequest): TalkReply {
   const scenario = SCENARIOS.find((s) => s.id === req.scenario) ?? SCENARIOS[0];
   const last = req.turns.filter((t) => t.who === "child").at(-1);
   const concern = last ? concernIn(last.text) : null;
   if (concern) return { reply: SAFE_REPLY, concern, done: true, source: "built-in" };
-  const n = Math.min(req.turns.filter((t) => t.who === "pipit").length, scenario.script.length - 1);
+  const n = Math.min(req.turns.filter((t) => t.who === "tui").length, scenario.script.length - 1);
   return { reply: scenario.script[n], concern: null, done: n === scenario.script.length - 1, source: "built-in" };
 }

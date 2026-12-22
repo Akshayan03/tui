@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Mic, MicError, type Recording } from "../audio/recorder";
 
 const HELP: Record<MicError["reason"], string> = {
-  denied: "Pipit can't use the microphone. Ask a grown-up to allow it in the browser's site settings, then try again.",
+  denied: "Tui can't use the microphone. Ask a grown-up to allow it in the browser's site settings, then try again.",
   missing: "No microphone was found. Plug one in, then try again.",
   unsupported: "This browser can't record sound. Try a recent Safari, Chrome or Edge.",
 };

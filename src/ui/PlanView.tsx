@@ -41,7 +41,7 @@ export function PlanView({ result }: { result: CheckResult }) {
           <ul>
             {plan.later.map((l) => <li key={l.sound}><strong>{SOUND_LABEL[l.sound]}:</strong> {l.why}</li>)}
             {once.map((f) => <li key={f.pattern}>{PATTERNS[f.pattern].plain}, heard once ({f.words[0]}). One word can be a slip.</li>)}
-            {plan.dialect.map((p) => <li key={p}>{PATTERNS[p].plain}. This is a normal part of some languages and dialects, so Pipit doesn't count it as an error.</li>)}
+            {plan.dialect.map((p) => <li key={p}>{PATTERNS[p].plain}. This is a normal part of some languages and dialects, so Tui doesn't count it as an error.</li>)}
           </ul>
         </section>
       )}

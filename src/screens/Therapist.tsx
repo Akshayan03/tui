@@ -113,13 +113,13 @@ function SpeechCheck({ result, earlier }: { result: CheckResult; earlier?: Check
     <section>
       <h2>Speech check, {new Date(result.t).toLocaleDateString()}</h2>
       <p>
-        {changed(result)} of {heard(result)} words changed{earlier && `, compared with ${changed(earlier)} of ${heard(earlier)} on ${new Date(earlier.t).toLocaleDateString()}`}. The parent decided every word Pipit flagged or was unsure about, and could change the rest.
-        {flagged > 0 && ` Pipit flagged ${flagged}. Picking before they saw its guess, the parent heard the same change in ${same}.`}
+        {changed(result)} of {heard(result)} words changed{earlier && `, compared with ${changed(earlier)} of ${heard(earlier)} on ${new Date(earlier.t).toLocaleDateString()}`}. The parent decided every word Tui flagged or was unsure about, and could change the rest.
+        {flagged > 0 && ` Tui flagged ${flagged}. Picking before they saw its guess, the parent heard the same change in ${same}.`}
       </p>
       <details>
         <summary>Every word</summary>
         <div className="scroll"><table>
-          <thead><tr><th>Word</th><th>Parent heard</th><th>Pipit's guess</th><th>Pattern</th>{keeps && <th>Recording</th>}</tr></thead>
+          <thead><tr><th>Word</th><th>Parent heard</th><th>Tui's guess</th><th>Pattern</th>{keeps && <th>Recording</th>}</tr></thead>
           <tbody>{result.words.map((w) => {
             const p = patternOf(w.sentence, w.word, w.heard);
             const label = (x: string | null) => (x === null ? "None" : x === "clear" ? "Clear" : x === "unsure" ? "Can't tell" : x === "other" ? "Something else" : x.toLowerCase());
@@ -148,13 +148,13 @@ function Review({ trials, agree }: { trials: AppState["trials"]; agree: { same: 
     .slice(0, 5);
   return (
     <section>
-      <h2>Check Pipit's ear</h2>
+      <h2>Check Tui's ear</h2>
       <p>{agree.total >= 10 ? `You agreed with ${agree.same} of ${agree.total} scores you checked (${Math.round((100 * agree.same) / agree.total)}%).` : `${agree.total} of 10 checks done before an agreement rate is shown.`}</p>
       {queue.length === 0 && <p className="muted">{keeps ? "No recordings waiting for this sound." : "The family has not turned on keeping recordings, so there is nothing to play."}</p>}
       <ul className="review">
         {queue.map((t) => (
           <li key={t.id}>
-            <span><strong>{t.text}</strong><small>Pipit: {t.engine!.verdict === "yes" ? "clear" : t.engine!.verdict === "close" ? "not sure" : "not yet"}</small></span>
+            <span><strong>{t.text}</strong><small>Tui: {t.engine!.verdict === "yes" ? "clear" : t.engine!.verdict === "close" ? "not sure" : "not yet"}</small></span>
             <span className="row">
               <button className="chip" onClick={() => void playClip(t.id).then((ok) => setMissing(!ok))}>Play</button>
               <button className="chip" onClick={() => updateTrial(t.id, { therapist: "yes", verdict: "yes", decidedBy: "therapist" })}>Clear</button>

@@ -61,4 +61,4 @@ if (!dev && existsSync(dist)) {
 
 const port = dev ? 8787 : Number(process.env.PORT ?? 8787);
 const host = process.env.HOST ?? "127.0.0.1";
-app.listen(port, host, () => console.log(`Pipit server on http://${host}:${port}`));
+app.listen(port, host, () => console.log(`Tui server on http://${host}:${port}`));

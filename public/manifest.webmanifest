@@ -1,1 +1,1 @@
-{ "name": "Pipit", "short_name": "Pipit", "start_url": "/", "display": "standalone", "background_color": "#d7edfb", "theme_color": "#d7edfb", "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
+{ "name": "Tui", "short_name": "Tui", "start_url": "/", "display": "standalone", "background_color": "#d7edfb", "theme_color": "#d7edfb", "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }] }

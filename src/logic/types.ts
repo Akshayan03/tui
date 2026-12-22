@@ -37,7 +37,7 @@ export interface Trial {
 }
 
 export interface TalkTurn {
-  who: "child" | "pipit";
+  who: "child" | "tui";
   text: string;
 }
 

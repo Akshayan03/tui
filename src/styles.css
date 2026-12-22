@@ -3,7 +3,7 @@
   color-scheme: light;
   --ink: #1b2550; --muted: #55607f; --line: #cddcea; --paper: #fff;
   --sky: #e6f4fd; --sky-deep: #b9dff7; --coral: #ff7a59; --sun: #ffd04a; --leaf: #17805a; --leaf-soft: #93d8b4;
-  --bird: #b87443; --wing: #8a5230; --breast: #fff0d6; --beak: #ffb52e; --beak-low: #ee8f1c;
+  --bird: #17646f; --wing: #0e4255; --breast: #2b8b91; --sheen: #7fd6cd; --beak: #ffb52e; --beak-low: #ee8f1c;
   --danger: #b3261e; --series: #257de0;
   --kid: "Andika", system-ui, sans-serif; --ui: "Figtree Variable", system-ui, sans-serif;
   font: 17px/1.5 var(--ui); color: var(--ink); background: var(--sky);
@@ -47,18 +47,18 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .error { color: var(--danger); font-weight: 600; }
 
 /* Character */
-.pipit { flex: none; overflow: visible; }
-.pipit-body { transform-origin: 60px 104px; }
-.pipit-eyes { transform-origin: 60px 47px; }
-.pipit-wing.left { transform-origin: 24px 60px; } .pipit-wing.right { transform-origin: 96px 60px; }
-.pipit-wing { stroke: var(--wing); stroke-width: 3; stroke-linejoin: round; }
+.tui { flex: none; overflow: visible; }
+.tui-body { transform-origin: 60px 104px; }
+.tui-eyes { transform-origin: 60px 47px; }
+.tui-wing.left { transform-origin: 24px 60px; } .tui-wing.right { transform-origin: 96px 60px; }
+.tui-wing { stroke: var(--wing); stroke-width: 3; stroke-linejoin: round; }
 /* Listening: a wing cupped where an ear would be. */
-.pipit-listening .pipit-wing.right { transform: rotate(-150deg) translate(-4px, 4px); }
-.pipit-happy .pipit-wing.left { transform: rotate(62deg); } .pipit-happy .pipit-wing.right { transform: rotate(-62deg); }
+.tui-listening .tui-wing.right { transform: rotate(-150deg) translate(-4px, 4px); }
+.tui-happy .tui-wing.left { transform: rotate(62deg); } .tui-happy .tui-wing.right { transform: rotate(-62deg); }
 @media (prefers-reduced-motion: no-preference) {
-  .pipit-body { animation: breathe 3.6s ease-in-out infinite; }
-  .pipit-eyes { animation: blink 5s infinite; }
-  .pipit-talking .pipit-mouth { transform-origin: 60px 56px; animation: chat 0.32s ease-in-out infinite alternate; }
+  .tui-body { animation: breathe 3.6s ease-in-out infinite; }
+  .tui-eyes { animation: blink 5s infinite; }
+  .tui-talking .tui-mouth { transform-origin: 60px 56px; animation: chat 0.32s ease-in-out infinite alternate; }
   .glide { transition: transform 90ms linear; }
 }
 @keyframes breathe { 50% { transform: scale(1.02, 0.975); } }
@@ -85,7 +85,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 
 .home { max-width: none; padding: 0 0 32px; }
 .sky { display: flex; gap: 28px; align-items: end; justify-content: center; padding: 40px 20px 0; background: linear-gradient(var(--sky-deep), var(--sky)); }
-.sky .pipit { margin-bottom: -6px; }
+.sky .tui { margin-bottom: -6px; }
 .sky > div { padding-bottom: 44px; }
 .sky h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); }
 .sky p { font-size: 1.25rem; }
@@ -137,7 +137,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .lines { display: grid; gap: 10px; align-content: start; min-height: 170px; max-height: 42dvh; overflow-y: auto; padding: 4px; }
 .line { max-width: 80%; padding: 12px 18px; border-radius: 20px; background: #fff; font-size: 1.2rem; }
 .line.child { justify-self: end; background: var(--ink); color: #fff; }
-.line.pipit { justify-self: start; }
+.line.tui { justify-self: start; }
 .actions .chips { justify-content: center; }
 
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -197,7 +197,7 @@ summary { cursor: pointer; padding: 8px 0; } pre { white-space: pre-wrap; font: 
 @media (max-width: 760px) {
   .welcome { grid-template-columns: 1fr; gap: 12px; align-content: center; } .welcome-art svg { width: 170px; }
   .door { min-height: 0; grid-template-columns: auto 1fr; column-gap: 18px; align-items: center; } .door-icon { grid-row: span 2; margin: 0; font-size: 2.8rem; }
-  .sky { gap: 12px; } .sky .pipit { width: 110px; height: auto; } .sky > div { padding-bottom: 24px; }
+  .sky { gap: 12px; } .sky .tui { width: 110px; height: auto; } .sky > div { padding-bottom: 24px; }
   .practice-top .muted { font-size: 0.85rem; }
   .feedback { flex-wrap: wrap; justify-content: center; text-align: center; }
 }

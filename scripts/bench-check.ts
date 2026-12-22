@@ -15,7 +15,7 @@ import { SENTENCES, suggest, swap } from "../src/logic/check";
 
 const FIT = ["Samantha", "Ava", "Junior"];
 const HELD_OUT = ["Kathy", "Eddy (English (US))", "Flo (English (US))", "Sandy (English (US))"];
-const DIR = "node_modules/.cache/pipit-voices";
+const DIR = "node_modules/.cache/tui-voices";
 const run = promisify(execFile);
 
 /** Every way each sentence is spoken: clearly, then with each pattern applied throughout. */

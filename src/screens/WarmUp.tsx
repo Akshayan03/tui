@@ -3,7 +3,7 @@ import { speak } from "../audio/voice";
 import { neutralF3, shCentroid } from "../engine/score";
 import { getState, update } from "../logic/store";
 import { Back, go } from "../ui/bits";
-import { Pipit } from "../ui/Pipit";
+import { Tui } from "../ui/Tui";
 import { MicButton } from "../ui/MicButton";
 import { useMic } from "../ui/useMic";
 
@@ -27,7 +27,7 @@ export function WarmUp({ onDone }: { onDone?: () => void }) {
       const refF3 = neutralF3(rec.samples, rec.rate);
       if (refF3 === null) {
         setMisses((n) => n + 1);
-        return setNote("Pipit needs a longer one. Hold “uhhh” steady, like you are thinking.");
+        return setNote("Tui needs a longer one. Hold “uhhh” steady, like you are thinking.");
       }
       update(() => ({ voice: { refF3, shCentroid: null, sampleRate: rec.rate } }));
       setMisses(0);
@@ -36,7 +36,7 @@ export function WarmUp({ onDone }: { onDone?: () => void }) {
       const centroid = shCentroid(rec.samples, rec.rate);
       if (centroid === null && misses < 2) {
         setMisses((n) => n + 1);
-        return setNote("Pipit could not hear that one. Try a long, loud “shhh”.");
+        return setNote("Tui could not hear that one. Try a long, loud “shhh”.");
       }
       update((s) => ({ voice: s.voice && { ...s.voice, shCentroid: centroid } }));
       setStep("done");
@@ -46,8 +46,8 @@ export function WarmUp({ onDone }: { onDone?: () => void }) {
   if (step === "done")
     return (
       <main className="kid center">
-        <Pipit mood="happy" size={200} />
-        <h1>Now Pipit knows your voice.</h1>
+        <Tui mood="happy" size={200} />
+        <h1>Now Tui knows your voice.</h1>
         {needsSh && getState().voice?.shCentroid === null && (
           <p className="kid-note">This microphone does not catch S well, so a grown-up will listen for S with you.</p>
         )}
@@ -60,7 +60,7 @@ export function WarmUp({ onDone }: { onDone?: () => void }) {
   return (
     <main className="kid center">
       {!onDone && <Back />}
-      <Pipit mood={listening ? "listening" : "calm"} size={180} />
+      <Tui mood={listening ? "listening" : "calm"} size={180} />
       <p className="kid-lead">{step === "uh" ? "Say it long, like you are thinking." : "Say it long, like the baby is asleep."}</p>
       <p className="kid-word">{say}</p>
       <MicButton on={listening} level={level} onClick={listen} label={listening ? "Listening" : "My turn"} />

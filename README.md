@@ -1,4 +1,6 @@
-# Pipit
+# Tui
+
+Say "too-ee", like the New Zealand songbird.
 
 Speech practice for children, guided by their therapist. A first speech check turns 12 repeated sentences into a personal plan. Then a child sees their own R or S as a moving picture while they talk, rehearses real conversations, and gets support with stuttering that never scores how smooth they sound.
 

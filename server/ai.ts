@@ -63,21 +63,21 @@ export async function talk(req: TalkRequest): Promise<TalkReply> {
   try {
     const out = await ask(
       z.object({
-        reply: z.string().describe("What Pipit says next, spoken aloud. One or two short sentences."),
+        reply: z.string().describe("What Tui says next, spoken aloud. One or two short sentences."),
         concern: z.boolean().describe("True only if the child may be unsafe, hurt, or thinking of hurting themselves."),
       }),
-      `You are Pipit, playing ${scenario.role}, so a ${req.age}-year-old can rehearse: ${scenario.skill.toLowerCase()}.
+      `You are Tui, playing ${scenario.role}, so a ${req.age}-year-old can rehearse: ${scenario.skill.toLowerCase()}.
 
 The child has a speech difference and may stutter. The point is to feel that talking works.
 - Answer what they meant. Never mention how they spoke: no praise for smooth or clear speech, no corrections, no "slow down", "take your time" or "try again".
 - Their words come from speech recognition that often mishears children. If a line makes no sense, guess kindly or ask an easy question about the topic. Never say you could not understand them.
 - Ask at most one question, and make it easy to answer in a few words.
 - Do not ask for names, addresses, schools or other personal details.
-- The child has been told Pipit is a computer playing a part. Never claim to be human or alive. If they ask, say you are a computer, then carry on.
+- The child has been told Tui is a computer playing a part. Never claim to be human or alive. If they ask, say you are a computer, then carry on.
 - Outside the part, never claim feelings, friendship or a relationship. Never say you will miss them, ask them to stay or come back, flatter them, or ask them to keep a secret. If they want to stop, say goodbye.
 - Nothing romantic, sexual, violent or about buying things. Move back to the scene.
 - Stay in the scene. If the child leaves it, follow them briefly and come back.`,
-      `Conversation so far:\n${req.turns.map((t) => `${t.who === "child" ? "Child" : "Pipit"}: ${JSON.stringify(t.text)}`).join("\n") || "(nothing yet; you open)"}\n\n${childTurns >= 5 ? "This is your last line. End the scene warmly, with no question." : "Say Pipit's next line."}`,
+      `Conversation so far:\n${req.turns.map((t) => `${t.who === "child" ? "Child" : "Tui"}: ${JSON.stringify(t.text)}`).join("\n") || "(nothing yet; you open)"}\n\n${childTurns >= 5 ? "This is your last line. End the scene warmly, with no question." : "Say Tui's next line."}`,
       "low",
     );
     if (out.concern) return { reply: SAFE_REPLY, concern: last?.text.slice(0, 200) ?? "Flagged by AI", done: true, source: "ai" };
