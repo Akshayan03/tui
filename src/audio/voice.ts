@@ -1,0 +1,71 @@
+let cached: SpeechSynthesisVoice | null = null;
+
+function pickVoice(): SpeechSynthesisVoice | null {
+  if (cached) return cached;
+  // Some browser voices, such as Chrome's "Google" ones, work by sending the text to a server. Only use voices on the device.
+  const english = speechSynthesis.getVoices().filter((v) => v.localService).filter((v) => v.lang.startsWith("en-US") || v.lang === "en_US");
+  const preferred = ["Ava", "Samantha", "Allison", "Aria", "Jenny"];
+  cached = preferred.map((n) => english.find((v) => v.name.includes(n))).find(Boolean) ?? english[0] ?? null;
+  return cached;
+}
+
+/** Browsers load their voices a moment after the page. */
+const voicesReady = (): Promise<unknown> =>
+  speechSynthesis.getVoices().length ? Promise.resolve() : new Promise((resolve) => {
+    speechSynthesis.addEventListener("voiceschanged", resolve, { once: true });
+    setTimeout(resolve, 600);
+  });
+
+let turn = 0;
+
+/** Speaks aloud with the device's own voice. Resolves when finished, or at once if speech is unavailable. */
+export async function speak(text: string, options: { rate?: number; onWord?: (charIndex: number) => void } = {}): Promise<void> {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const mine = ++turn;
+  await voicesReady();
+  const voice = pickVoice();
+  // The words are always on screen too, so silence is better than a voice that sends them away.
+  if (!voice || mine !== turn) return;
+  return new Promise((resolve) => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = voice;
+    u.lang = "en-US";
+    u.rate = options.rate ?? 0.85;
+    // Some browsers never fire "end" (muted tab, no voices); do not leave a child waiting.
+    const giveUp = setTimeout(resolve, 1500 + (text.length * 130) / u.rate);
+    u.onend = u.onerror = () => {
+      clearTimeout(giveUp);
+      resolve();
+    };
+    u.onboundary = (e) => e.name === "word" && options.onWord?.(e.charIndex);
+    speechSynthesis.speak(u);
+  });
+}
+
+export function hush() {
+  turn++;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+}
+
+/** A model S. Speech engines read "sss" as letters, so make the hiss directly. */
+export async function hiss(): Promise<void> {
+  const ctx = new AudioContext();
+  const seconds = 0.9;
+  const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const source = new AudioBufferSourceNode(ctx, { buffer });
+  const band = new BiquadFilterNode(ctx, { type: "bandpass", frequency: 7500, Q: 2.2 });
+  const gain = new GainNode(ctx, { gain: 0 });
+  gain.gain.linearRampToValueAtTime(0.35, ctx.currentTime + 0.08);
+  gain.gain.setValueAtTime(0.35, ctx.currentTime + seconds - 0.12);
+  gain.gain.linearRampToValueAtTime(0, ctx.currentTime + seconds);
+  source.connect(band).connect(gain).connect(ctx.destination);
+  source.start();
+  await new Promise((r) => setTimeout(r, seconds * 1000));
+  void ctx.close();
+}
+
+export const sayItem = (item: { text: string; speak?: string | null }): Promise<void> =>
+  item.speak === "hiss" ? hiss() : item.speak === null ? Promise.resolve() : speak(item.speak ?? item.text);

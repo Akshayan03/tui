@@ -1,0 +1,148 @@
+# Why every feature is here
+
+Each feature had to answer two questions: what problem does it solve, and how do we know? The last column is how good the evidence is.
+
+- **Strong:** a randomized trial or large review supports the method.
+- **Some:** small or mixed studies, or established clinical practice.
+- **Judgment:** a design choice. No study was found.
+
+None of this is evidence that *Humkite itself* works. That needs a pilot with real children.
+
+## Sound practice
+
+| Feature | What problem it solves | Evidence | Strength |
+|---|---|---|---|
+| **Live picture.** On R, the cloud comes down to touch Humkite. On S, the kite rises | Children often can't hear their own error, so let them see it | 108 children: early progress was 2.4 times faster with biofeedback for R ([study](https://pubs.asha.org/doi/10.1044/2025_JSLHR-25-00700)). That covered ages 9 to 15 only. Using it for S is our extension | Strong for R, judgment for S |
+| **Warm-up.** The child says "uhhh" and "shhh" | A 5-year-old's voice is far higher than a teenager's, so fixed targets would be unfair | Measures adjusted for the speaker predict R best ([Campbell et al., 2018](https://talkbank.org/phon/access/Clinical/0docs/campbell2018.pdf)). They are weaker at ages 3 to 4 ([study](https://pubs.asha.org/doi/10.1044/2023_JSLHR-22-00713)) | Some |
+| **Three answers:** clear, not yet, not sure | A wrong "well done" teaches the wrong sound. When unsure, a grown-up decides | The best published R classifier reached 0.81 out of 1 ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC11522988)), and its field argues for keeping a human involved | Some |
+| **Five levels,** from the sound alone up to sentences | Success on one sound doesn't carry over to talking | Standard clinical ladder, also used in the AI study below | Some |
+| **Rounds of four.** Three right moves up, none or one right moves down | Keeps practice hard enough to learn and easy enough to succeed | Moving up on 3 of 4 follows [ChainingAI](https://pmc.ncbi.nlm.nih.gov/articles/PMC12379609), where all 5 participants improved. Moving down is our rule | Some |
+| **Less feedback as levels rise** | Constant feedback makes children depend on it | Motor learning principles ([Maas et al., 2008](https://pubs.asha.org/doi/10.1044/1058-0360%282008/025%29)). The ideal rate for speech isn't known | Some |
+| **"What did you hear?"** before the answer appears | Children need to catch their own errors when no app is there | Self-monitoring helps new sounds carry over ([review](https://pmc.ncbi.nlm.nih.gov/articles/PMC9422925)) | Some |
+| **Stops at 80 tries or 15 minutes** | Enough practice to matter, without a battle at home | 75 to 100 tries a session is one recommendation ([brief](https://www.pearsonassessments.com/content/dam/school/global/clinical/us/assets/ebp-briefs/ebp-v15a3.pdf)). The time limit is ours | Some |
+| **L and TH are judged by an adult** | We found no measurement reliable enough to score them | Honest limit | Judgment |
+| **Checks the microphone** | A cheap headset removes the top of an S and makes a good one look bad | Found in our own testing. The app now says it's the microphone, not the child | Tested here |
+
+## The first speech check
+
+A child repeats 12 short sentences after Humkite, then talks freely about something they love. It takes about five minutes. Humkite compares each of 26 chosen words with the ways children often change them, a grown-up listens and decides, and the answers become a plan.
+
+| Feature | What problem it solves | Evidence | Strength |
+|---|---|---|---|
+| **Repeat after me** | Free talk may never include the sound you need to hear | Repeated sentences were a valid, quick alternative to conversation in 21 children with speech delay ([study](https://pubs.asha.org/doi/10.1044/1058-0360%282004/007%29)). Single words can pick up more errors ([74 preschoolers](https://pubs.asha.org/doi/10.1044/2021_JSLHR-20-00172)), so a clear check doesn't rule out a problem | Some |
+| **Nine named patterns,** such as W for R, TH for S, T for K, or "poon" for "spoon" | "Unclear speech" isn't something you can practice. "R comes out as W" is | Six are on [ASHA's list](https://www.asha.org/practice-portal/clinical-topics/articulation-and-phonology/selected-phonological-processes/), with the ages they usually go. TH for S and F for TH use the sound ages below. S for SH uses ASHA's "most sounds by 5" | Some |
+| **A pattern needs two words** | Anyone can slip once. One word counts only if the family was already worried about that sound | Our rule | Judgment |
+| **A grown-up decides, before seeing Humkite's guess** | The software makes mistakes, and seeing its answer first would sway people | People aren't perfect either: in a small study, guesses at how much of a child's speech is understandable were off by 12 points for therapists and 19 for others ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC11903022)) | Some |
+| **Free talking, never scored** | Sentences can't show how a child tells a story | The parent listens and says how much a stranger would follow. Nearly all children are at least half understood by age 4, and mostly understood soon after 5 ([538 children](https://pmc.ncbi.nlm.nih.gov/articles/PMC9132140/)) | Some |
+| **Home language question** | F for TH or dropped endings are normal in some dialects and languages | ASHA says dialect differences are not errors | Some |
+| **The child never sees a result** | A first session that feels like failing a test is a bad start | Our choice | Judgment |
+
+**How the plan is made.** Fixed rules choose it, so the same answers always give the same plan and a therapist can see why:
+
+- At most two sounds at once. A child who already said some words clearly starts with words. Otherwise they start with the sound alone.
+- Sounds that are still ordinary at that age wait.
+- Patterns Humkite can't help with, such as T for K, go to a speech-language pathologist instead of being drilled.
+- Talk Time scenes match what the parent said is hard, such as joining a game.
+- A repeat check is suggested after 10 weeks, and never lowers a level the child has earned.
+- If AI writing is on, Claude explains the plan and suggests three home activities around the child's interests. It can't change the plan.
+
+**This is not population screening.** The US Preventive Services Task Force found too little evidence to recommend for or against screening children of 5 or under who have no signs of a problem ([2024](https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/speech-and-language-delay-and-disorders-in-children-age-5-and-younger-screening)). Offer it to families who are already worried.
+
+## Before starting
+
+| Feature | What problem it solves | Evidence | Strength |
+|---|---|---|---|
+| **Waits for the right age** | A 4-year-old saying "wabbit" is usually developing normally, and drilling them helps nobody | About 90% of US children have S by 5, R by 6 and TH by 7 ([Crowe and McLeod, 2020](https://pubs.asha.org/doi/10.1044/2020_AJSLP-19-00168)). A therapist can override it | Strong |
+| **Points some families to a clinician first** | Lost skills, hearing worries, pain or being hard to understand need a person, not an app | Standard referral practice | Some |
+
+The age for L is set to 6, from the review's statement that R and L are acquired by 5;11. We couldn't open its full table, so have your clinical advisor check all four ages.
+
+## Talking with other people
+
+| Feature | What problem it solves | Evidence | Strength |
+|---|---|---|---|
+| **Talk Time.** Order ice cream, join a game, ask for help, tell a story, say no | Clear words in a drill are not the goal. Being understood by other people is | Rehearsing real situations is common in therapy. We found no trial of AI role-play for this | Judgment |
+| **Waits through long pauses,** 4 seconds for a child who stutters | Most voice products cut in, which is the worst thing to do | Advice is not to finish a child's sentences ([Stuttering Foundation](https://www.stutteringhelp.org/content/7-tips-talking-child-who-stutters-0)). The 4 seconds is ours | Some |
+| **Shows "You talked",** not the words it heard | Speech recognition mishears children and people who stutter more often ([stuttering](https://arxiv.org/html/2405.06150v1), [children](https://arxiv.org/pdf/2502.08587)). Reading a wrong version of your own words would sting | Strong reason, our solution | Some |
+| **Tap answers** always on screen | A child who is stuck, shy or misheard can still finish the conversation | Accessibility | Judgment |
+| **Stops if a child sounds unsafe** | A child may tell a friendly character something serious | A word list runs first on the device, then the AI. The child is told to tell a trusted adult and how to reach 911 and 988, the screen links to 988, and a flag appears on the therapist page | Judgment |
+| **Says it is a computer** before every scene, never claims friendship, flatters or keeps secrets, and suggests a break after three scenes | A child can mistake a friendly voice for a friend | New state laws on AI and minors ask for this ([legal guide](LEGAL.md#2-ai-that-talks-with-children)) | Judgment |
+
+## For children who stutter
+
+**Humkite never counts, scores or tries to remove stuttering.** Current clinical thinking is moving toward supporting the speaker rather than chasing fluency ([study](https://pubs.asha.org/doi/10.1044/2022_LSHSS-22-00038)). There is little research comparing the approaches directly.
+
+| Feature | What problem it solves | Evidence | Strength |
+|---|---|---|---|
+| **Brave ladder** | Avoiding talking often does more harm than the stutter. Small steps count, stutter or not | Based on avoidance-reduction therapy | Some |
+| **Read together** | Speaking along with another voice makes stuttering drop sharply while it lasts, so it can feel good | Small exploratory study ([PDF](https://www.mrcbndu.ox.ac.uk/sites/default/files/demirel2025Journal_of_Fluency_Disorders.pdf)). It isn't a lasting change and the app doesn't say it is | Some |
+| **Words for it** | "Give me a second and I'll get there" gives the child control | Self-advocacy is part of affirming therapy | Some |
+| **Tells parents what not to say** | "Slow down" sounds kind and makes it worse | [Stuttering Foundation](https://www.stutteringhelp.org/content/7-tips-talking-child-who-stutters-0) | Some |
+
+## For families and therapists
+
+| Feature | What problem it solves | Evidence | Strength |
+|---|---|---|---|
+| **Weekly summary** in plain words | Parents don't know if practice is working | Never predicts a cure date and never compares children | Judgment |
+| **Caseload in order of need** | With 50 children, who needs you first? | Median caseload is 50 ([ASHA](https://www.asha.org/siteassets/surveys/2026-schools-survey-slp-caseload.pdf)). Fixed rules, not AI, so the order can be explained | Judgment |
+| **Chart with level changes marked** | A dip after moving from words to phrases is expected. Without the mark it looks like failure | Accuracy is only compared within one level | Judgment |
+| **Check Humkite's ear** | The therapist can hear a recording and overrule the app. The agreement rate appears after 10 checks | Human-in-the-loop, as the AI research recommends | Some |
+| **Word packs by interest** | A child who loves robots will say "robot" 80 times | AI writes them, code removes any word that could confuse scoring, and the therapist approves each one | Judgment |
+| **Note draft** | Too much non-therapy work is therapists' top reported barrier, named by 28% ([ASHA](https://www.asha.org/siteassets/surveys/2026-schools-survey-slp-caseload.pdf)) | Can't be approved until the clinician fills in the parts only they know | Some |
+| **Message to the child** | Keeps the real relationship in view | | Judgment |
+
+## Where AI is used
+
+| Job | What does it | Where it runs |
+|---|---|---|
+| Scoring R and S | Our own sound measurement. It isn't a trained model, so each decision can be explained | On the device |
+| Turning Talk Time speech into text | Whisper (tiny English version) | On the device |
+| Hearing "wabbit" instead of "rabbit" in the first check | Whisper again, asked which of two spellings fits the recording better. Its normal transcript is no use here, because it corrects the child | On the device |
+| Conversation, plan wording, summaries, notes, word packs | Claude Opus 5.6 | Our server, only if a parent turns on that use |
+
+A parent makes two separate choices: AI may talk with the child, and AI may write for grown-ups. Both start off, and one never sends what the other covers. If AI is off or fails, conversations, plan wording, summaries and notes switch to built-in versions. Only word packs need it. The server also uses automatic fallbacks: if a safety filter declines a request, another Claude model answers.
+
+## Left out on purpose
+
+| Idea | Why not |
+|---|---|
+| Delayed playback of the child's voice for stuttering | A 2025 meta-analysis found no significant overall benefit (DOI 10.1111/1460-6984.70283), and evidence in children is very limited |
+| Listening games for telling R from W | A 38-child trial found no added benefit for R ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC7201332)). A newer study of 10 is promising, so watch this |
+| Fluency score | It teaches a child that stuttering is failure |
+| "Easy onset" drills | Thin evidence at school age. Add only if a specialist asks |
+| Streaks, coins, ads | Streaks punish a sick day. Ads don't belong in a children's health product |
+| Tongue diagrams | Tongue shape for R varies between people, so one picture would be wrong for many children |
+| A 0 to 100 score | It suggests precision we don't have |
+
+## What was tested
+
+- **115 automated tests** cover scoring, practice rules, the speech check and plan, privacy, what Humkite may say to a child, AI requests and AI failures. They pass.
+- **Full run in a browser** at phone, tablet and laptop sizes, with recorded voices played through a stand-in microphone: warm-up, scoring, conversation, safety flag, recording review and deletion.
+- **Computer voice benchmark** (`npm run bench`, macOS only). Seven voices, each at normal and raised pitch:
+
+| | Correct | Clear sound missed | Wrong sound passed | Asked a grown-up | Refused: microphone or audio not good enough |
+|---|---|---|---|---|---|
+| R against W, 196 words | 180 | 7 | **3** | 6 | 0 |
+| S against SH and TH, 140 words | 60 | 20 | **0** | 0 | 60 |
+
+The S result needs care. Two natural-sounding voices scored 40 out of 40. On two older voices, S and SH are nearly the same sound, which caused all 20 misses. Three voices contain no high frequencies, so the app correctly refused them.
+
+- **Speech check benchmark** (`npm run bench:check`, macOS only). Computer voices read every sentence clearly and with each error. The cut-offs were set on three voices, then tested on four others:
+
+| Four voices never used for tuning | Right | Not sure | Wrong |
+|---|---|---|---|
+| Clear words, 104 | 90 | 11 | 3 flagged by mistake |
+| Changed words, 112 | 87 named correctly | 12 | 8 given the wrong name, **5 missed** |
+
+**Computer voices are not children.** These numbers catch bugs. They don't show accuracy on real speech, on distorted sounds such as a lateral lisp, or on different accents.
+
+## Known limits of the prototype
+
+1. The speech check has never heard a real child. It can miss a problem, it can't name distortions such as a slushy S, and a clear result doesn't mean everything is fine.
+2. No accounts. The child, family and therapist pages share one device, protected only by a multiplication question. **A parent could open the therapist page and see a safety flag.** Separate logins are required before any real use.
+3. The parent checkbox isn't verified consent under COPPA.
+4. Live Claude replies haven't been checked, because the saved sign-in on this computer has expired. The requests and every failure path were tested against a stand-in.
+5. Taking personal details out of a child's words is done with patterns. It misses some, so the parent's choice says so.
+6. Anthropic has [requirements for products used by minors](LEGAL.md#2-ai-that-talks-with-children) that Humkite doesn't fully meet yet, such as monitoring.
+7. American English only. Accents and dialects are differences, not disorders, and scoring hasn't been checked for them.
+8. The name was chosen because H and M are early sounds a child can say. Its trademark hasn't been checked.
