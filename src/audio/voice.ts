@@ -51,15 +51,15 @@ export function hush() {
   if ("speechSynthesis" in window) speechSynthesis.cancel();
 }
 
-/** A model S. Speech engines read "sss" as letters, so make the hiss directly. */
-export async function hiss(): Promise<void> {
+/** A model S or SH. Speech engines read "sss" as letters, so make the hiss directly. SH sits lower and wider. */
+export async function hiss(sound: "s" | "sh" = "s"): Promise<void> {
   const ctx = new AudioContext();
   const seconds = 0.9;
   const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
   const data = buffer.getChannelData(0);
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
   const source = new AudioBufferSourceNode(ctx, { buffer });
-  const band = new BiquadFilterNode(ctx, { type: "bandpass", frequency: 7500, Q: 2.2 });
+  const band = new BiquadFilterNode(ctx, { type: "bandpass", ...(sound === "s" ? { frequency: 7500, Q: 2.2 } : { frequency: 3200, Q: 1.6 }) });
   const gain = new GainNode(ctx, { gain: 0 });
   gain.gain.linearRampToValueAtTime(0.35, ctx.currentTime + 0.08);
   gain.gain.setValueAtTime(0.35, ctx.currentTime + seconds - 0.12);
@@ -71,4 +71,4 @@ export async function hiss(): Promise<void> {
 }
 
 export const sayItem = (item: { text: string; speak?: string | null }): Promise<void> =>
-  item.speak === "hiss" ? hiss() : item.speak === null ? Promise.resolve() : speak(item.speak ?? item.text);
+  item.speak === "hiss" ? hiss() : item.speak === "shh" ? hiss("sh") : item.speak === null ? Promise.resolve() : speak(item.speak ?? item.text);

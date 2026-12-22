@@ -1,9 +1,9 @@
 /**
  * Tests the first speech check on macOS voices: `npm run bench:check` (macOS only). The first run makes
- * the speech, about a minute and a half; later runs reuse it from node_modules/.cache.
+ * the speech, about four minutes; later runs reuse it from node_modules/.cache.
  * Cut-offs in src/logic/check.ts were set on FIT voices only. HELD_OUT voices were never used for that,
  * so their numbers are the ones to quote. Computer speech only: it says nothing about real children.
- * `--fit` prints the cut-off for each variant.
+ * `--fit` prints the cut-off for each variant. `--list` names every mistake; never move a cut-off because of a HELD_OUT one.
  */
 import { execFile, fork } from "node:child_process";
 import { access, mkdir, readFile, rename } from "node:fs/promises";
@@ -98,5 +98,7 @@ if (process.send) {
       console.log(`${name} (${new Set(words.map((w) => w.voice)).size})
   Clear words, ${n((r) => r.truth === "clear")}: ${n((r) => r.truth === "clear" && r.got === "clear")} heard as clear, ${n((r) => r.truth === "clear" && r.got === "unsure")} unsure, ${n((r) => r.truth === "clear" && !["clear", "unsure"].includes(r.got))} wrongly flagged
   Changed words, ${n((r) => r.truth !== "clear")}: ${n((r) => r.truth !== "clear" && r.got === r.truth)} named correctly, ${n((r) => r.truth !== "clear" && r.got === "unsure")} unsure, ${n((r) => r.truth !== "clear" && r.got !== r.truth && !["clear", "unsure"].includes(r.got))} flagged as another change, ${n((r) => r.truth !== "clear" && r.got === "clear")} missed`);
+      const bad = words.filter((r) => r.got !== r.truth && r.got !== "unsure").map((r) => `${r.key.split(">")[0]} said ${r.truth}, heard ${r.got} (${r.voice.split(" ")[0]})`);
+      if (process.argv.includes("--list")) console.log("    " + bad.join("\n    "));
     }
 }

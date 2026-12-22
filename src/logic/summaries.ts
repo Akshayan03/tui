@@ -1,6 +1,6 @@
 import type { Stats } from "./api";
 import { accuracy, activeMinutes, agreement } from "./chain";
-import { LEVEL_NAMES, SOUND_LABEL, type AppState, type Trial } from "./types";
+import { LEVEL_NAMES, SOUND_LABEL, type AppState, type Sound, type Trial } from "./types";
 
 const DAY = 86_400_000;
 
@@ -40,6 +40,9 @@ export function weeklyStats(state: AppState, now: number): Stats {
   };
 }
 
+/** Clinicians write a sound between slashes. Blends, endings and long words are not one sound. */
+const ipa = (s: Sound) => ({ sh: "/ʃ/", ch: "/tʃ/", j: "/dʒ/", ng: "/ŋ/", th: "/θ/", dh: "/ð/", zh: "/ʒ/", y: "/j/", r: "/ɹ/", blends: "clusters", ends: "final consonants", long: "multisyllabic words" } as Partial<Record<Sound, string>>)[s] ?? `/${s}/`;
+
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
 export function builtInSummary(s: Stats): string {
@@ -62,14 +65,14 @@ export function builtInSummary(s: Stats): string {
 export function builtInNote(s: Stats): string {
   const worked = s.sounds.filter((x) => x.weekTries > 0);
   const o = worked.length
-    ? worked.map((x) => `/${x.sound}/: ${x.weekTries} productions, ${x.tries} at ${x.level.toLowerCase()} level (current); ${x.percent === null ? "too few decided trials at this level for a percentage" : `${x.percent}% on target across ${x.decided} decided trials at this level`}${x.selfAgreement === null ? "" : `; self-rating matched the outcome on ${x.selfAgreement}%`}.`).join(" ")
+    ? worked.map((x) => `${ipa(x.sound)}: ${x.weekTries} productions, ${x.tries} at ${x.level.toLowerCase()} level (current); ${x.percent === null ? "too few decided trials at this level for a percentage" : `${x.percent}% on target across ${x.decided} decided trials at this level`}${x.selfAgreement === null ? "" : `; self-rating matched the outcome on ${x.selfAgreement}%`}.`).join(" ")
     : "No sound practice recorded.";
   const agree = s.engineAgreement.total ? ` Clinician agreed with automated scoring on ${s.engineAgreement.same} of ${s.engineAgreement.total} reviewed trials.` : " No trials reviewed by the clinician yet.";
-  const trend = worked.filter((x) => x.percent !== null && x.previousPercent !== null).map((x) => `/${x.sound}/ ${x.previousPercent}% to ${x.percent}% week over week at ${x.level.toLowerCase()} level`).join("; ");
-  const plan = worked.map((x) => (x.percent !== null && x.percent >= 80 ? `advance /${x.sound}/ beyond ${x.level.toLowerCase()} level` : `continue /${x.sound}/ at ${x.level.toLowerCase()} level`)).join("; ");
+  const trend = worked.filter((x) => x.percent !== null && x.previousPercent !== null).map((x) => `${ipa(x.sound)} ${x.previousPercent}% to ${x.percent}% week over week at ${x.level.toLowerCase()} level`).join("; ");
+  const plan = worked.map((x) => (x.percent !== null && x.percent >= 80 ? `advance ${ipa(x.sound)} beyond ${x.level.toLowerCase()} level` : `continue ${ipa(x.sound)} at ${x.level.toLowerCase()} level`)).join("; ");
   return [
     "S: [Clinician to complete]",
-    `O: Home practice on ${plural(s.days, "day")}, ${plural(s.minutes, "minute")}. ${o} Accuracy comes from automated acoustic scoring with adult review.${agree}`,
+    `O: Home practice on ${plural(s.days, "day")}, ${plural(s.minutes, "minute")}. ${o} R and S were scored by automated acoustic measurement with adult review; everything else by an adult listening.${agree}`,
     `A: ${trend || "Not enough data for a week-over-week comparison"}. [Clinician to confirm]`,
     `P: ${plan ? `Propose: ${plan}.` : "Re-establish home practice routine."}`,
   ].join("\n\n");

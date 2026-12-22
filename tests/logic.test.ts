@@ -5,7 +5,8 @@ import { NO_FLAGS, readiness, referralReasons } from "../src/logic/norms";
 import { SAMPLE_CASES } from "../src/logic/sample";
 import { builtInNote, builtInSummary, weeklyStats } from "../src/logic/summaries";
 import { triage } from "../src/logic/triage";
-import { LEVELS, type AppState, type Trial } from "../src/logic/types";
+import { firstStep, heardAs, inWords, SOUND_GROUPS, wordFor } from "../src/logic/sounds";
+import { LEVELS, SOUNDS, type AppState, type Trial } from "../src/logic/types";
 
 const trial = (over: Partial<Trial> = {}): Trial => ({
   id: "x", t: 0, sound: "r", level: 2, text: "rain", verdict: "yes", decidedBy: "engine", ...over,
@@ -61,9 +62,9 @@ describe("practice rules", () => {
 });
 
 describe("content", () => {
-  it("has exactly one target in every scored item", () => {
+  it("has the target in every item, and exactly one where the engine scores it", () => {
     const bad: string[] = [];
-    for (const s of ["r", "s"] as const)
+    for (const s of SOUNDS)
       for (const l of [1, 2, 3, 4] as const) for (const i of CONTENT[s][l]) if (!hasOneTarget(s, i.text)) bad.push(`${s}${l}: ${i.text}`);
     expect(bad).toEqual([]);
   });
@@ -72,7 +73,23 @@ describe("content", () => {
     for (const t of ["fish soup", "six socks", "his nose", "a silly song", "dogs"]) expect(hasOneTarget("s", t)).toBe(false);
   });
   it("has enough words for a varied block at every level above the lone sound", () => {
-    for (const s of ["r", "s", "l", "th"] as const) for (const l of [1, 2, 3, 4] as const) expect(CONTENT[s][l].length).toBeGreaterThanOrEqual(4);
+    for (const s of SOUNDS) for (const l of [1, 2, 3, 4] as const) expect(CONTENT[s][l].length, `${s}${l}`).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe("every sound", () => {
+  it("covers all 24 English consonants, plus blends, endings and long words", () => {
+    expect(SOUNDS).toHaveLength(27);
+    expect(new Set(SOUNDS).size).toBe(27);
+  });
+  it("reads naturally in a sentence", () => {
+    expect([inWords("k"), inWords("long"), inWords("dh")]).toEqual(["K", "long words", "TH in “this”"]);
+    expect([wordFor("k"), wordFor("long")]).toEqual(["K word", "long word"]);
+    expect([firstStep("dh"), firstStep("ends")]).toEqual(["Sound", "Slow-motion"]);
+    expect([heardAs("sh"), heardAs("blends")]).toEqual(["a clear SH", "both sounds"]);
+  });
+  it("can be chosen by a parent exactly once", () => {
+    expect(SOUND_GROUPS.flatMap((g) => g.sounds).sort()).toEqual([...SOUNDS].sort());
   });
 });
 
@@ -83,7 +100,7 @@ describe("age and referral guidance", () => {
     expect(readiness("s", 4)).toBe("wait");
   });
   it("refers a child who stutters with no therapist", () => {
-    const child = { age: 8, stutters: true, sounds: [], hasTherapist: false };
+    const child = { age: 8, needs: ["stutter" as const], sounds: [], hasTherapist: false };
     expect(referralReasons(child, NO_FLAGS)).toHaveLength(1);
     expect(referralReasons({ ...child, hasTherapist: true }, NO_FLAGS)).toHaveLength(0);
   });
@@ -105,7 +122,7 @@ describe("weekly numbers", () => {
   const set = (daysAgo: number, level: 1 | 2 | 3, right: number, n = 10) =>
     Array.from({ length: n }, (_, i) => trial({ t: now - daysAgo * DAY + i * 1000, level, verdict: i < right ? "yes" : "not-yet" }));
   const state = (trials: Trial[], r: 2 | 3) =>
-    ({ child: { nickname: "Secretname", age: 8, sounds: ["r"], stutters: false, interests: "", hasTherapist: true }, trials, talks: [], levels: { r, s: 0, l: 0, th: 0 } }) as unknown as AppState;
+    ({ child: { nickname: "Secretname", age: 8, sounds: ["r"], needs: [], interests: "", hasTherapist: true }, trials, talks: [], levels: { r, s: 0, l: 0, th: 0 } }) as unknown as AppState;
 
   it("compares like with like: only the current level counts toward accuracy", () => {
     const s = weeklyStats(state([...set(9, 2, 5), ...set(3, 2, 9), ...set(1, 3, 4)], 3), now).sounds[0];

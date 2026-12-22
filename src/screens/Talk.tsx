@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { prepareListening, transcribe } from "../audio/transcribe";
 import { hush, speak } from "../audio/voice";
 import { nextLine } from "../logic/client";
+import { needsTime } from "../logic/needs";
 import { introFor, SCENARIOS, type Scenario } from "../logic/scenarios";
 import { newId, update, useApp } from "../logic/store";
 import type { Feeling, TalkTurn } from "../logic/types";
@@ -105,7 +106,7 @@ function Scene({ scenario, leave }: { scenario: Scenario; leave: () => void }) {
     setNote("");
     setBusy("listening");
     // Long pauses are part of how some children talk. Tui waits them out.
-    const rec = await record({ maxSeconds: 25, pause: child.stutters ? 4 : 2.2 });
+    const rec = await record({ maxSeconds: 25, pause: needsTime(child.needs) ? 4 : 2.2 });
     if (!alive.current) return;
     if (!rec) return setBusy(null);
     setBusy("understanding");

@@ -1,4 +1,6 @@
 import { findPatterns, PATTERNS, type CheckResult } from "../logic/check";
+import { NEEDS } from "../logic/needs";
+import { firstStep } from "../logic/sounds";
 import { SCENARIOS } from "../logic/scenarios";
 import { LEVEL_NAMES, SOUND_LABEL } from "../logic/types";
 import { WrittenBy } from "./bits";
@@ -13,7 +15,7 @@ export function PlanView({ result }: { result: CheckResult }) {
     <div className="plan">
       {plan.refer.length > 0 && (
         <section className="notice">
-          <h2>See a speech-language pathologist first</h2>
+          <h2>See a professional first</h2>
           <ul>{plan.refer.map((r) => <li key={r}>{r}</li>)}</ul>
         </section>
       )}
@@ -24,16 +26,22 @@ export function PlanView({ result }: { result: CheckResult }) {
           <h2>Sounds to practice, three days a week</h2>
           {plan.focus.map((f) => (
             <article key={f.sound} className="sound-row">
-              <span className="letter">{SOUND_LABEL[f.sound]}</span>
-              <div><strong>Start at {LEVEL_NAMES[f.level].toLowerCase()} level</strong><p>{f.why}</p></div>
+              <span className={SOUND_LABEL[f.sound].length > 3 ? "letter wide" : "letter"}>{SOUND_LABEL[f.sound]}</span>
+              <div><strong>Start at {(f.level ? LEVEL_NAMES[f.level] : firstStep(f.sound)).toLowerCase()} level</strong><p>{f.why}</p></div>
             </article>
           ))}
         </section>
       )}
       <section>
         <h2>Talk Time to try</h2>
-        <p>{plan.scenes.map((id) => SCENARIOS.find((s) => s.id === id)?.title).join(", ")}{plan.stutter && ". My Talk has steps made for children who stutter"}.</p>
+        <p>{plan.scenes.map((id) => SCENARIOS.find((s) => s.id === id)?.title).join(", ")}.</p>
       </section>
+      {plan.needs.length > 0 && (
+        <section>
+          <h2>Beyond single sounds</h2>
+          <ul>{plan.needs.map((n) => <li key={n}><strong>{NEEDS[n].name}</strong> (a professional might call it {NEEDS[n].called}). {NEEDS[n].tui}</li>)}</ul>
+        </section>
+      )}
       <section><h2>At home</h2><ul>{text.home.map((h) => <li key={h}>{h}</li>)}</ul></section>
       {(plan.later.length > 0 || once.length > 0 || plan.dialect.length > 0) && (
         <section>
@@ -45,6 +53,7 @@ export function PlanView({ result }: { result: CheckResult }) {
           </ul>
         </section>
       )}
+      {plan.unheard > 0 && <p className="muted">Nobody could judge {plan.unheard} of the {Object.keys(PATTERNS).length} patterns today, because those sentences were skipped or hard to hear.</p>}
       <p className="muted">Do the check again around {day(plan.recheck)}. This is a starting point for practice, not a diagnosis. Only a speech-language pathologist can diagnose.</p>
     </div>
   );

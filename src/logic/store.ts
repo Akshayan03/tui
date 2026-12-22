@@ -1,23 +1,16 @@
 import { useSyncExternalStore } from "react";
 import { deleteAllClips } from "./clips";
-import type { AppState, LadderStep, Trial } from "./types";
+import { ladderFor } from "./needs";
+import { SOUNDS, type AppState, type Level, type Sound, type Trial } from "./types";
 
 // From before the app was renamed. Changing it would hide data already saved.
 const KEY = "hoomi-v1";
 
-export const DEFAULT_LADDER: LadderStep[] = [
-  { id: "l1", text: "Tell a pet or a toy about my day" },
-  { id: "l2", text: "Ask someone at home a question" },
-  { id: "l3", text: "Tell a joke at dinner" },
-  { id: "l4", text: "Say hi to a neighbor" },
-  { id: "l5", text: "Order my own food" },
-  { id: "l6", text: "Answer a question in class" },
-  { id: "l7", text: "Tell a friend that I stutter" },
-];
+export const startingLevels = () => Object.fromEntries(SOUNDS.map((s) => [s, 0])) as Record<Sound, Level>;
 
 const empty = (): AppState => ({
-  version: 1, child: null, permissions: null, voice: null, levels: { r: 0, s: 0, l: 0, th: 0 },
-  trials: [], talks: [], ladder: DEFAULT_LADDER, packs: [], notes: [], therapistMessage: "", checks: [], skippedCheck: false,
+  version: 1, child: null, permissions: null, voice: null, levels: startingLevels(),
+  trials: [], talks: [], ladder: ladderFor(["stutter"]), myWords: [], packs: [], notes: [], therapistMessage: "", checks: [], skippedCheck: false,
 });
 
 function read(): AppState {
@@ -29,7 +22,11 @@ function read(): AppState {
         // Only an exact yes counts, so data saved before AI had two switches starts with both off.
         const p = parsed.permissions;
         const permissions = p && { consentAt: p.consentAt, keepClips: p.keepClips === true, aiTalk: p.aiTalk === true, aiWriting: p.aiWriting === true };
-        return { ...empty(), ...parsed, permissions };
+        // Older data knew only about stuttering, and only four sounds.
+        const old = parsed.child as (AppState["child"] & { stutters?: boolean }) | null;
+        const child = old && { ...old, needs: old.needs ?? (old.stutters ? ["stutter" as const] : []) };
+        const checks = (parsed.checks ?? []).map((c) => ({ ...c, plan: { ...c.plan, needs: c.plan.needs ?? ((c.plan as { stutter?: boolean }).stutter ? ["stutter" as const] : []), unheard: c.plan.unheard ?? 0 } }));
+        return { ...empty(), ...parsed, permissions, child, checks, levels: { ...startingLevels(), ...parsed.levels } };
       }
     }
   } catch {

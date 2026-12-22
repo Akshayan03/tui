@@ -6,6 +6,7 @@ import { applyMove, asksSelfRating, BLOCK, DAILY_TRIALS, doneForToday, isBlockDo
 import { saveClip } from "../logic/clips";
 import { CONTENT, CUES } from "../logic/content";
 import { readiness } from "../logic/norms";
+import { cap, firstStep, heardAs, INFO } from "../logic/sounds";
 import { getState, newId, update, updateTrial, useApp } from "../logic/store";
 import { isScored, LEVEL_NAMES, SOUND_LABEL, type Item, type Level, type Sound, type Trial } from "../logic/types";
 import { Back, go } from "../ui/bits";
@@ -60,8 +61,8 @@ export function Practice() {
         <div className="sound-picks">
           {ready.map((s) => (
             <button key={s} className="sound-pick" onClick={() => setSound(s)}>
-              <span>{SOUND_LABEL[s]}</span>
-              <small>{LEVEL_NAMES[app.levels[s]]}</small>
+              <span className={SOUND_LABEL[s].length > 3 ? "long" : ""}>{SOUND_LABEL[s]}</span>
+              <small>{app.levels[s] ? LEVEL_NAMES[app.levels[s]] : firstStep(s)}</small>
             </button>
           ))}
         </div>
@@ -158,13 +159,12 @@ function Block({ sound }: { sound: Sound }) {
     else afterDecision({ ...trial, verdict });
   };
 
-  const label = SOUND_LABEL[sound];
   const today = trialsToday(app.trials, Date.now()).length;
 
   if (phase.at === "block") {
     const text = {
       up: `You moved up to ${LEVEL_NAMES[phase.level].toLowerCase()}s!`,
-      stay: level === 4 && moveAfter(verdicts) === "up" ? `Clear ${label} in whole sentences!` : "Good work. One more round here.",
+      stay: level === 4 && moveAfter(verdicts) === "up" ? `I heard ${heardAs(sound)} in whole sentences!` : "Good work. One more round here.",
       down: "Let's make it easier and build back up.",
     }[phase.move];
     return (
@@ -215,7 +215,7 @@ function Block({ sound }: { sound: Sound }) {
         {(phase.at === "ready" || listening) && (
           <>
             <MicButton on={listening} level={loudness} onClick={listen} label={listening ? "Listening" : "My turn"} />
-            {!listening && <button className="btn quiet" onClick={() => sayItem(item)}>Hear it</button>}
+            {!listening && (item.speak === null ? <p className="kid-note">Grown-up, say this one first. Tui can't say it well.</p> : <button className="btn quiet" onClick={() => sayItem(item)}>Hear it</button>)}
             <p className="kid-note">{error ?? (phase.at === "ready" && phase.note) ?? (level <= 1 ? CUES[sound].how : "")}</p>
           </>
         )}
@@ -223,7 +223,7 @@ function Block({ sound }: { sound: Sound }) {
           <>
             <h2>What did you hear?</h2>
             <div className="row">
-              <button className="btn big" onClick={() => rate(phase.trial, "yes")}>A clear {label}</button>
+              <button className="btn big" onClick={() => rate(phase.trial, "yes")}>{cap(heardAs(sound))}</button>
               <button className="btn big alt" onClick={() => rate(phase.trial, "not-sure")}>Not sure</button>
             </div>
           </>
@@ -232,7 +232,7 @@ function Block({ sound }: { sound: Sound }) {
           <>
             <h2>{phase.trial.engine ? "Tui is not sure. " : ""}Grown-up, what did you hear?</h2>
             <div className="row">
-              <button className="btn big" onClick={() => decide(phase.trial, "yes")}>A clear {label}</button>
+              <button className="btn big" onClick={() => decide(phase.trial, "yes")}>{cap(heardAs(sound))}</button>
               <button className="btn big alt" onClick={() => decide(phase.trial, "not-yet")}>Not yet</button>
               <button className="btn quiet" onClick={() => decide(phase.trial, "close")}>Can't tell</button>
             </div>
@@ -247,7 +247,6 @@ function Block({ sound }: { sound: Sound }) {
 }
 
 function Feedback({ trial, shown, next }: { trial: Trial; shown: boolean; next: () => void }) {
-  const label = SOUND_LABEL[trial.sound];
   const yes = trial.verdict === "yes";
   return (
     <div className={`feedback ${shown ? (yes ? "good" : "soon") : ""}`}>
@@ -255,7 +254,7 @@ function Feedback({ trial, shown, next }: { trial: Trial; shown: boolean; next: 
       <div>
         {shown ? (
           <>
-            <h2>{yes ? `That was a clear ${label}.` : `Not a clear ${label} yet.`}</h2>
+            <h2>{yes ? `Yes! That had ${heardAs(trial.sound)}.` : `Not ${heardAs(trial.sound)} yet.`}</h2>
             {yes && trial.self === "not-sure" && <p>Better than you thought!</p>}
             {!yes && <p>{CUES[trial.sound].how} {CUES[trial.sound].notThis}</p>}
           </>
@@ -282,8 +281,8 @@ function Dots({ verdicts }: { verdicts: Verdict[] }) {
 
 /** Colors the letters that make the target sound. */
 function Marked({ text, sound }: { text: string; sound: Sound }) {
-  const i = text.toLowerCase().search(new RegExp(`${sound}+`));
-  if (i < 0) return text;
-  const n = text.slice(i).match(new RegExp(`^${sound}+`, "i"))![0].length;
-  return <>{text.slice(0, i)}<mark>{text.slice(i, i + n)}</mark>{text.slice(i + n)}</>;
+  const m = INFO[sound].spelled && text.toLowerCase().match(INFO[sound].spelled);
+  if (!m) return text;
+  const end = m.index! + m[0].length;
+  return <>{text.slice(0, m.index)}<mark>{text.slice(m.index, end)}</mark>{text.slice(end)}</>;
 }

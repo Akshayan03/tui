@@ -1,4 +1,5 @@
 import type { CaseRow } from "./sample";
+import { SOUND_LABEL } from "./types";
 
 export interface Triage {
   rank: number;
@@ -13,8 +14,8 @@ export function triage(c: CaseRow, hasConcern = false): Triage {
   if (c.daysSince >= 7) return { rank: 1, label: "Gone quiet", why: `No practice for ${c.daysSince} days` };
   const judged = c.stats.sounds.filter((s) => s.percent !== null);
   const ready = judged.find((s) => s.percent! >= 80);
-  if (ready) return { rank: 2, label: "Ready to move", why: `${ready.percent}% on ${ready.level.toLowerCase()}s with ${ready.sound.toUpperCase()}` };
+  if (ready) return { rank: 2, label: "Ready to move", why: `${ready.percent}% on ${ready.level.toLowerCase()}s with ${SOUND_LABEL[ready.sound]}` };
   const stuck = judged.find((s) => s.previousPercent !== null && s.percent! < 60 && s.percent! - s.previousPercent < 4);
-  if (stuck) return { rank: 1, label: "Stuck", why: `${stuck.sound.toUpperCase()} at ${stuck.percent}%, was ${stuck.previousPercent}%` };
+  if (stuck) return { rank: 1, label: "Stuck", why: `${SOUND_LABEL[stuck.sound]} at ${stuck.percent}%, was ${stuck.previousPercent}%` };
   return { rank: 4, label: "On track", why: judged.length ? "Steady or improving" : "Too few tries to judge" };
 }

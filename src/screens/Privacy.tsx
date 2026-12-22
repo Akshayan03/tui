@@ -15,7 +15,7 @@ export function Privacy({ back = () => go("home") }: { back?: () => void }) {
       <section>
         <h2>On this device only</h2>
         <ul>
-          <li><strong>Nickname, age, interests, chosen sounds</strong> and whether your child stutters, to set up practice.</li>
+          <li><strong>Nickname, age, interests, chosen sounds</strong> and what you told us you notice about their speech, to set up practice.</li>
           <li><strong>Practice and speech check results</strong>, for {KEEP_DAYS} days. The latest speech check stays as long as you use Tui, because the plan is built on it.</li>
           <li><strong>Two measurements of your child's voice</strong> from the warm-up, so scoring fits their voice. They are averages used for scoring and are never used to recognize who is speaking.</li>
           <li><strong>Recordings</strong>, only if you turn them on, for {CLIP_DAYS} days. Otherwise sound is scored in memory and thrown away.</li>
@@ -29,7 +29,7 @@ export function Privacy({ back = () => go("home") }: { back?: () => void }) {
         <p>There are two separate choices, and both start off. Whatever you turn on goes through our server to <strong>Anthropic</strong>, the company that makes the AI:</p>
         <ul>
           <li><strong>AI talks with my child</strong>{now("aiTalk")}: what your child says in Talk Time, as typed-out text, and their age</li>
-          <li><strong>AI writes for grown-ups</strong>{now("aiWriting")}: age, interests, whether your child stutters, and practice and speech check results</li>
+          <li><strong>AI writes for grown-ups</strong>{now("aiWriting")}: age, interests, what you told us you notice about their speech, and practice and speech check results</li>
         </ul>
         <p>Recordings are never sent. Tui takes out the nickname and any names, numbers, addresses and schools it recognizes. It can miss some. Our server does not save the text. Anthropic normally deletes it within 30 days, but can keep text that its safety systems flag for up to 2 years.</p>
       </section>

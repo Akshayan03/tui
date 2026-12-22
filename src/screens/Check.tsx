@@ -3,9 +3,10 @@ import type { Recording } from "../audio/recorder";
 import { prepareListening, weigh } from "../audio/transcribe";
 import { hush, speak } from "../audio/voice";
 import { qualityProblem, score, type Verdict } from "../engine/score";
-import { buildPlan, combine, SENTENCES, suggest, swap, TALK_GOALS, type CheckedWord, type CheckResult, type CheckSentence, type Suggestion, type TalkAnswers } from "../logic/check";
+import { buildPlan, combine, HALF, SENTENCES, suggest, swap, TALK_GOALS, type CheckedWord, type CheckResult, type CheckSentence, type Suggestion, type TalkAnswers } from "../logic/check";
 import { getPlanText } from "../logic/client";
 import { playRecording, saveClip } from "../logic/clips";
+import { needsTime } from "../logic/needs";
 import { getState, newId, update, useApp } from "../logic/store";
 import { Back, go, GrownUpGate } from "../ui/bits";
 import { Tui } from "../ui/Tui";
@@ -53,8 +54,9 @@ export function Check() {
         <h1>Let's play copycat!</h1>
         <p className="kid-lead">Tui says something. You say it back, your own way. There are no wrong answers.</p>
         <button className="btn big" onClick={() => { void prepareListening().catch(() => {}); setStep(app.voice ? "sentences" : "voice"); }}>I'm ready</button>
-        <p className="kid-note">Grown-up: sit close, stay quiet, and don't correct anything. It takes about five minutes.</p>
+        <p className="kid-note">Grown-up: sit close, stay quiet, and don't correct anything. It takes about eight minutes, with a break in the middle where you can stop.</p>
         {child.hasTherapist && app.checks.length === 0 && <button className="link" onClick={() => (update(() => ({ skippedCheck: true })), go("home"))}>Our therapist already chose the sounds</button>}
+        {!child.hasTherapist && app.checks.length === 0 && child.needs.includes("quiet") && <button className="link" onClick={() => (update(() => ({ skippedCheck: true })), go("home"))}>They'd rather not talk yet. Skip this for now</button>}
       </main>
     );
   if (step === "voice") return <WarmUp onDone={() => setStep("sentences")} />;
@@ -111,6 +113,7 @@ function Sentences({ takes, done }: { takes: Map<string, Take>; done: () => void
   const [at, setAt] = useState(0);
   const [phase, setPhase] = useState<"model" | "turn" | "listening">("model");
   const [note, setNote] = useState("");
+  const [resting, setResting] = useState(false);
   const { record, stop, level, error } = useMic();
   const s = SENTENCES[at];
 
@@ -125,13 +128,14 @@ function Sentences({ takes, done }: { takes: Map<string, Take>; done: () => void
     if (at + 1 === SENTENCES.length) return done();
     setAt(at + 1);
     setPhase("model");
+    if (at + 1 === HALF) setResting(true);
   };
   const listen = async () => {
     if (phase === "listening") return stop();
     hush();
     setNote("");
     setPhase("listening");
-    const rec = await record({ maxSeconds: 10, pause: getState().child?.stutters ? 3 : 1.4 });
+    const rec = await record({ maxSeconds: 10, pause: needsTime(getState().child?.needs ?? []) ? 3 : 1.4 });
     setPhase("turn");
     if (!rec) return;
     const problem = qualityProblem(rec.samples, rec.rate);
@@ -144,6 +148,17 @@ function Sentences({ takes, done }: { takes: Map<string, Take>; done: () => void
     next();
   };
 
+  if (resting)
+    return (
+      <main className="kid center">
+        <Tui mood="happy" size={210} />
+        <h1>Halfway! Shake out your wings.</h1>
+        <p className="kid-lead">Want to do the other half?</p>
+        <button className="btn big" onClick={() => setResting(false)}>Keep going</button>
+        <button className="btn quiet" onClick={done}>That's enough today</button>
+        <p className="kid-note">Grown-up: stopping is fine. The plan will say which sounds nobody heard.</p>
+      </main>
+    );
   return (
     <main className="kid practice">
       <header className="practice-top">
@@ -179,7 +194,7 @@ function FreeTalk({ takes, done }: { takes: Map<string, Take>; done: () => void 
     if (on) return stop();
     hush();
     setOn(true);
-    const rec = await record({ maxSeconds: 60, pause: getState().child?.stutters ? 6 : 4 });
+    const rec = await record({ maxSeconds: 60, pause: needsTime(getState().child?.needs ?? []) ? 6 : 4 });
     setOn(false);
     if (!rec) return;
     takes.set("free", { rec, suggestions: Promise.resolve(null) });
@@ -232,7 +247,7 @@ function Review({ takes, done }: { takes: Map<string, Take>; done: (w: CheckedWo
               <fieldset key={r.key}>
                 <legend>{r.t.word.toLowerCase()} {heard[r.key] && r.suggested && <span className="muted">{r.suggested === "unsure" ? "Tui wasn't sure" : `Tui guessed “${(r.suggested === "clear" ? r.t.word : r.suggested).toLowerCase()}”`}</span>}</legend>
                 <div className="chips">
-                  {[["clear", r.t.word], ...r.t.variants.map((v) => [v.heard, v.heard]), ["other", "Something else"], ["unsure", "Can't tell"]].map(([id, label]) => (
+                  {[["clear", r.t.word], ...r.t.variants.map((v) => [v.heard, v.heard]), ...(r.t.ear ?? []).map((v) => [v.heard, v.heard === "slushy" ? `a slushy “${r.t.word}”` : v.heard]), ["other", "Something else"], ["unsure", "Can't tell"]].map(([id, label]) => (
                     <button key={id} className="chip" aria-pressed={heard[r.key] === id} onClick={() => setHeard({ ...heard, [r.key]: id })}>{id === "other" || id === "unsure" ? label : label.toLowerCase()}</button>
                   ))}
                 </div>

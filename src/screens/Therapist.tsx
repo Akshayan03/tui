@@ -3,7 +3,7 @@ import type { TextReply } from "../logic/api";
 import { agreement, byDay } from "../logic/chain";
 import { getNote, getPack } from "../logic/client";
 import { playClip } from "../logic/clips";
-import { agreement as checkAgreement, PATTERNS, SENTENCES, type CheckResult } from "../logic/check";
+import { agreement as checkAgreement, PATTERNS, patternOf, type CheckResult } from "../logic/check";
 import { CONTENT } from "../logic/content";
 import { SAMPLE_CASES, type CaseRow } from "../logic/sample";
 import { isSample, newId, update, updateTrial, useApp } from "../logic/store";
@@ -43,7 +43,7 @@ export function Therapist() {
               <tr key={c.id}>
                 <td>{c.sample ? <strong>{c.name}</strong> : <button className="link strong" onClick={() => setOpen(true)}>{c.name}</button>}<small>{c.age} years{(c.sample || isSample(app)) && ", Sample"}</small></td>
                 <td><span className={`status s${t.rank}`}>{t.label}</span><small>{t.why}</small></td>
-                <td>{c.stats.sounds.map((s) => `${s.sound.toUpperCase()}, ${s.level.toLowerCase()}`).join("; ") || "Talk Time"}</td>
+                <td>{c.stats.sounds.map((s) => `${SOUND_LABEL[s.sound]}, ${s.level.toLowerCase()}`).join("; ") || "Talk Time"}</td>
                 <td>{c.stats.days} {c.stats.days === 1 ? "day" : "days"}, {c.stats.minutes} min</td>
                 <td>{c.stats.sounds.map((s) => (s.percent === null ? "Too few tries" : `${s.percent}%`)).join("; ")}</td>
               </tr>
@@ -100,13 +100,10 @@ function Case({ back }: { back: () => void }) {
   );
 }
 
-const patternOf = (sentence: string, word: string, heard: string) =>
-  SENTENCES.find((s) => s.id === sentence)?.targets.find((t) => t.word === word)?.variants.find((v) => v.heard === heard)?.pattern;
-
 function SpeechCheck({ result, earlier }: { result: CheckResult; earlier?: CheckResult }) {
   const [missing, setMissing] = useState(false);
   const keeps = useApp().permissions?.keepClips;
-  const changed = (r: CheckResult) => r.words.filter((w) => patternOf(w.sentence, w.word, w.heard) || w.heard === "other").length;
+  const changed = (r: CheckResult) => r.words.filter((w) => patternOf(w) || w.heard === "other").length;
   const heard = (r: CheckResult) => r.words.filter((w) => w.heard !== "unsure").length;
   const { flagged, same } = checkAgreement(result.words);
   return (
@@ -121,7 +118,7 @@ function SpeechCheck({ result, earlier }: { result: CheckResult; earlier?: Check
         <div className="scroll"><table>
           <thead><tr><th>Word</th><th>Parent heard</th><th>Tui's guess</th><th>Pattern</th>{keeps && <th>Recording</th>}</tr></thead>
           <tbody>{result.words.map((w) => {
-            const p = patternOf(w.sentence, w.word, w.heard);
+            const p = patternOf(w);
             const label = (x: string | null) => (x === null ? "None" : x === "clear" ? "Clear" : x === "unsure" ? "Can't tell" : x === "other" ? "Something else" : x.toLowerCase());
             return <tr key={w.sentence + w.word}><td>{w.word.toLowerCase()}</td><td>{label(w.heard)}</td><td>{label(w.suggested)}</td><td>{p ? PATTERNS[p].name : ""}</td>{keeps && <td><button className="link" onClick={() => void playClip(`check-${result.id}-${w.sentence}`).then((ok) => setMissing(!ok))}>Play</button></td>}</tr>;
           })}</tbody>

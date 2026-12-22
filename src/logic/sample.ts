@@ -1,5 +1,6 @@
 import type { Stats } from "./api";
 import { buildPlan, builtInPlanText, SENTENCES, type CheckedWord } from "./check";
+import { startingLevels } from "./store";
 import type { AppState, Child, Level, Sound, Trial } from "./types";
 
 const DAY = 86_400_000;
@@ -35,7 +36,7 @@ export function sampleState(now: number): Partial<AppState> {
   const plan: [number, number, Level][] = [[20, 0.3, 0], [18, 0.42, 1], [15, 0.4, 1], [13, 0.55, 1], [11, 0.62, 1], [8, 0.5, 2], [6, 0.58, 2], [4, 0.66, 2], [2, 0.74, 2], [1, 0.8, 2]];
   for (const [d, c, l] of plan) add(d, "r", l, c, l === 0 ? ["rrr"] : l === 1 ? ["ree", "row", "roo"] : words);
   for (const [d, c] of [[6, 0.7], [4, 0.82], [2, 0.86]] as const) add(d, "s", 3, c, ["a wet sock", "my big bus", "hot soup"], 16);
-  const child: Child = { nickname: "Mika", age: 7, sounds: ["r", "s"], stutters: true, interests: "robots and frogs", hasTherapist: true };
+  const child: Child = { nickname: "Mika", age: 7, sounds: ["r", "s"], needs: ["stutter"], interests: "robots and frogs", hasTherapist: true };
   const heard: Record<string, string> = { rabbit: "wabbit", robot: "wobot", sock: "thock", stop: "top" };
   const checked: CheckedWord[] = SENTENCES.flatMap((s) => s.targets.map((t) => ({ sentence: s.id, word: t.word, suggested: t.word === "sock" ? "unsure" : (heard[t.word] ?? "clear"), heard: heard[t.word] ?? "clear" })));
   const talk = { understood: "most" as const, goals: ["join", "wants"], otherLanguage: false };
@@ -44,7 +45,7 @@ export function sampleState(now: number): Partial<AppState> {
     checks: [{ id: "sample", t: now - 21 * DAY, words: checked, talk, plan: firstPlan, text: { ...builtInPlanText(child, firstPlan), source: "built-in" } }],
     child,
     permissions: { consentAt: now - 21 * DAY, keepClips: false, aiTalk: false, aiWriting: false },
-    levels: { r: 2, s: 3, l: 0, th: 0 },
+    levels: { ...startingLevels(), r: 2, s: 3 },
     trials: trials.sort((a, b) => a.t - b.t),
     talks: [
       { id: "st1", t: now - 5 * DAY, scenario: "ice-cream", childTurns: 5, feeling: "hard" },
@@ -72,7 +73,7 @@ const row = (name: string, age: number, daysSince: number, days: number, minutes
 export const SAMPLE_CASES: CaseRow[] = [
   row("Bennett", 8, 11, 0, 0, "r", "Syllable", null, 52, 0),
   row("Ana", 9, 1, 4, 41, "r", "Word", 88, 74, 142),
-  row("Teo", 6, 2, 3, 27, "s", "Word", 49, 50, 96),
-  row("Joon", 7, 1, 3, 30, "s", "Phrase", 71, 60, 104),
+  row("Teo", 6, 2, 3, 27, "k", "Word", 49, 50, 96),
+  row("Joon", 7, 1, 3, 30, "blends", "Phrase", 71, 60, 104),
   row("Wes", 10, 3, 2, 18, "r", "Sentence", 66, 63, 58),
 ];

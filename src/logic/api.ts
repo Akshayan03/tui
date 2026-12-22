@@ -1,7 +1,9 @@
 /** Shapes shared by the browser and the server. */
 import { z } from "zod";
+import { NEED_IDS } from "./needs";
+import { SOUNDS } from "./sounds";
 
-export const SoundSchema = z.enum(["r", "s", "l", "th"]);
+export const SoundSchema = z.enum(SOUNDS);
 
 export const PackRequest = z.object({
   sound: SoundSchema,
@@ -35,7 +37,7 @@ export const Stats = z.object({
       previousPercent: z.number().nullable(),
       selfAgreement: z.number().nullable(),
     }),
-  ).max(4),
+  ).max(SOUNDS.length),
   talks: z.number().int(),
   engineAgreement: z.object({ same: z.number().int(), total: z.number().int() }),
 });
@@ -45,11 +47,11 @@ export type Stats = z.infer<typeof Stats>;
 export const PlanRequest = z.object({
   age: z.number().int().min(3).max(18),
   interests: z.string().max(80),
-  stutters: z.boolean(),
+  needs: z.array(z.enum(NEED_IDS)).max(NEED_IDS.length),
   hasTherapist: z.boolean(),
-  patterns: z.array(z.object({ what: z.string().max(80), words: z.number().int(), tested: z.number().int(), usuallyGoneBy: z.string().max(10) })).max(9),
+  patterns: z.array(z.object({ what: z.string().max(80), words: z.number().int(), tested: z.number().int(), usuallyGoneBy: z.string().max(10) })).max(30),
   focus: z.array(z.object({ sound: SoundSchema, startAt: z.string().max(20) })).max(2),
-  later: z.array(SoundSchema).max(4),
+  later: z.array(SoundSchema).max(SOUNDS.length),
   seeTherapist: z.boolean(),
   talkGoals: z.array(z.string().max(60)).max(5),
 });

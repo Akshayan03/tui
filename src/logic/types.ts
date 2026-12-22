@@ -1,13 +1,14 @@
 import type { CheckResult } from "./check";
 import type { Verdict, VoiceProfile } from "../engine/score";
+import type { Need } from "./needs";
+import type { Sound } from "./sounds";
 
-export type Sound = "r" | "s" | "l" | "th";
+export { SOUND_LABEL, SOUNDS, type Sound } from "./sounds";
+export type { Need } from "./needs";
 /** 0 the sound alone, 1 syllable, 2 word, 3 phrase, 4 sentence. */
 export type Level = 0 | 1 | 2 | 3 | 4;
 export const LEVELS: Level[] = [0, 1, 2, 3, 4];
 export const LEVEL_NAMES = ["Sound", "Syllable", "Word", "Phrase", "Sentence"] as const;
-export const SOUNDS: Sound[] = ["r", "s", "l", "th"];
-export const SOUND_LABEL: Record<Sound, string> = { r: "R", s: "S", l: "L", th: "TH" };
 
 /** Sounds with an acoustic measure good enough to score. The rest are judged by a person. */
 export const isScored = (s: Sound): s is "r" | "s" => s === "r" || s === "s";
@@ -15,8 +16,8 @@ export const isScored = (s: Sound): s is "r" | "s" => s === "r" || s === "s";
 export interface Item {
   text: string;
   emoji?: string;
-  /** What the voice says aloud, when it differs from `text`. "hiss" plays a hiss; null plays nothing. */
-  speak?: string | "hiss" | null;
+  /** What the voice says aloud, when it differs from `text`. "hiss" and "shh" play one; null means the device can't say it well. */
+  speak?: string | "hiss" | "shh" | null;
 }
 
 export interface Trial {
@@ -63,7 +64,8 @@ export interface Child {
   nickname: string;
   age: number;
   sounds: Sound[];
-  stutters: boolean;
+  /** What a parent notices beyond single sounds. */
+  needs: Need[];
   interests: string;
   hasTherapist: boolean;
 }
@@ -95,6 +97,8 @@ export interface AppState {
   trials: Trial[];
   talks: TalkSession[];
   ladder: LadderStep[];
+  /** Words a family or therapist added for saying together. */
+  myWords: string[];
   packs: { sound: Sound; level: Level; items: Item[] }[];
   notes: NoteRecord[];
   therapistMessage: string;

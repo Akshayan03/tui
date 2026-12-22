@@ -2,7 +2,7 @@
 
 Say "too-ee", like the New Zealand songbird.
 
-Speech practice for children, guided by their therapist. A first speech check turns 12 repeated sentences into a personal plan. Then a child sees their own R or S as a moving picture while they talk, rehearses real conversations, and gets support with stuttering that never scores how smooth they sound.
+Speech practice for children, guided by their therapist. A first speech check turns 24 repeated sentences into a personal plan. A child then practices any English consonant, blends, word endings or long words, sees their own R or S as a moving picture, and rehearses real conversations. There is also support for stuttering, jumbled talking, apraxia, slurred speech, voice, nasal speech, being too nervous to speak, and trouble finding words. For several of these, the main help is pointing the family to the right professional.
 
 This is a prototype. It has not been tested with children and is not a medical device.
 
@@ -36,7 +36,7 @@ The server uses Claude Opus 5.6, which requires 30-day data retention.
 |---|---|
 | `npm test` | Automated tests |
 | `npm run bench` | Scores computer voices (macOS only, a minute or two the first time) |
-| `npm run bench:check` | Tests the first speech check on computer voices (macOS only, about two minutes the first time) |
+| `npm run bench:check` | Tests the first speech check on computer voices (macOS only, about four minutes the first time, under a minute after) |
 | `npm run build`, then `npm start` | Production version on port 8787, or `PORT`. Set `HOST=0.0.0.0` on a server, behind HTTPS (browsers block the microphone without it) |
 
 ## Where things are
@@ -52,4 +52,4 @@ The server uses Claude Opus 5.6, which requires 30-day data retention.
 
 ## Privacy
 
-Recordings are scored in memory and dropped. If a parent opts in, they are kept in this browser for 30 days. Results are deleted after 365 days, except the latest speech check. AI has two separate switches, both off at first. If AI may talk with the child, the server receives the child's typed-out words and age. If AI may write for grown-ups, it receives age, interests, whether the child stutters, and speech check and practice results. It never receives audio. The nickname and other personal details are taken out when recognized, but some can be missed. The live server stops the browser from contacting other companies. What needs a lawyer is in [docs/LEGAL.md](docs/LEGAL.md). The server doesn't store or log what a child says.
+Recordings are scored in memory and dropped. If a parent opts in, they are kept in this browser for 30 days. Results are deleted after 365 days, except the latest speech check. AI has two separate switches, both off at first. If AI may talk with the child, the server receives the child's typed-out words and age. If AI may write for grown-ups, it receives age, interests, what the parent notices about their speech, and speech check and practice results. It never receives audio. The nickname and other personal details are taken out when recognized, but some can be missed. The live server stops the browser from contacting other companies. What needs a lawyer is in [docs/LEGAL.md](docs/LEGAL.md). The server doesn't store or log what a child says.

@@ -105,7 +105,7 @@ describe("Claude requests", () => {
 });
 
 describe("plan wording", () => {
-  const req = { age: 7, interests: "trains", stutters: false, hasTherapist: false, patterns: [], focus: [{ sound: "r" as const, startAt: "Sound" }], later: [], seeTherapist: false, talkGoals: [] };
+  const req = { age: 7, interests: "trains", needs: [], hasTherapist: false, patterns: [], focus: [{ sound: "r" as const, startAt: "Sound" }], later: [], seeTherapist: false, talkGoals: [] };
   it("returns three activities and tells Claude the plan is already decided", async () => {
     answer.json = { overview: "We start with R.", home: ["a", "b", "c", "d"] };
     expect(await ai.planText(req)).toEqual({ overview: "We start with R.", home: ["a", "b", "c"], source: "ai" });

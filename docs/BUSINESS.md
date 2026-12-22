@@ -8,7 +8,7 @@ Children who can't say R or S clearly see a speech therapist for perhaps 30 minu
 
 Tui gives the child a live picture of their own R or S, on an ordinary tablet or laptop. It shows the therapist what happened between visits. Therapists use it free and recommend it. Families pay about $19 a month.
 
-It also gives children who stutter a place to rehearse real conversations, and it never scores how smoothly they talk.
+It covers every English consonant, not only R and S, though an adult judges the others. It also has activities or a clear referral for stuttering, jumbled talking, apraxia, slurred speech, voice, nasal speech, being too nervous to speak, and trouble finding words. It never scores how smoothly a child talks.
 
 **Where we are:** a working prototype. No child, therapist or paying customer has used it yet. Closing that gap is the whole job before applying.
 
@@ -71,11 +71,11 @@ We don't pay therapists for referrals. That could breach professional ethics rul
 This is a moderate market, and an investor will notice. $100 million a year would need about 520,000 families, or 17% of all US children with a speech disorder. The route to something larger is:
 
 - **Language disorders**, which are common, use the same buyer and suit conversational AI.
-- **Adults** who want help with R, S or stuttering.
+- **Adults** who want help with their own speech.
 - **Other languages and countries.** This needs new acoustic work for each language.
 - **Payers**, if billing codes open up.
 
-Don't claim these are easy. Say R and S are the wedge because they can be measured.
+Don't claim these are easy. Say R and S are the wedge because they can be measured, and that the rest of the app serves the other children on the same therapist's caseload.
 
 ## Unit economics
 

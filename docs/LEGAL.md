@@ -102,7 +102,7 @@ One tracker counts 12 states with dedicated laws, several starting in 2027 ([Rec
 | Practice between visits | Treats, cures, fixes, replaces therapy |
 | "An SLP can tell you more" | "Your child has…" |
 
-**Do first:** pay a medical device lawyer for a short written opinion covering the speech check, the stuttering section and every marketing sentence.
+**Do first:** pay a medical device lawyer for a short written opinion covering the speech check, every difficulty listed in setup, and every marketing sentence. Tui now mentions conditions such as apraxia, dysarthria and selective mutism, which brings it closer to medical claims than R and S practice did. Say what the app offers, never that it treats them.
 
 ## 4. Therapists and licensing
 

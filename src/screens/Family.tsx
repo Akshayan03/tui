@@ -7,10 +7,12 @@ import { EXPECTED_BY, readiness } from "../logic/norms";
 import { SCENARIOS } from "../logic/scenarios";
 import { deleteEverything, isSample, update, useApp } from "../logic/store";
 import { builtInSummary, weeklyStats } from "../logic/summaries";
-import { LEVEL_NAMES, SOUND_LABEL, SOUNDS } from "../logic/types";
+import { ladderFor, NEEDS } from "../logic/needs";
+import { firstStep } from "../logic/sounds";
+import { LEVEL_NAMES, SOUND_LABEL } from "../logic/types";
 import { PlanView } from "../ui/PlanView";
 import { Privacy } from "./Privacy";
-import { AiChoices, Back, go, Toggle, WrittenBy } from "../ui/bits";
+import { AiChoices, Back, go, NeedPicker, SoundPicker, Toggle, WrittenBy } from "../ui/bits";
 
 export function Family() {
   const app = useApp();
@@ -48,34 +50,40 @@ export function Family() {
             const x = stats.sounds.find((y) => y.sound === s)!;
             return (
               <article key={s} className="sound-row">
-                <span className="letter">{SOUND_LABEL[s]}</span>
+                <span className={SOUND_LABEL[s].length > 3 ? "letter wide" : "letter"}>{SOUND_LABEL[s]}</span>
                 <div>
-                  <strong>{readiness(s, child.age) === "wait" && !child.hasTherapist ? `Waiting until ${EXPECTED_BY[s]}` : `${LEVEL_NAMES[app.levels[s]]} level`}</strong>
+                  <strong>{readiness(s, child.age) === "wait" && !child.hasTherapist ? `Waiting until ${EXPECTED_BY[s]}` : `${app.levels[s] ? LEVEL_NAMES[app.levels[s]] : firstStep(s)} level`}</strong>
                   <p className="muted">{x.percent === null ? "Not enough tries at this level yet to say." : `${x.percent}% on target from ${x.decided} tries this week.`}</p>
                   <p>{CUES[s].how}</p>
                 </div>
               </article>
             );
           })}
-          <fieldset>
-            <legend>Change sounds</legend>
-            {SOUNDS.map((s) => (
-              <label key={s} className="check">
-                <input type="checkbox" checked={child.sounds.includes(s)} onChange={(e) => update(() => ({ child: { ...child, sounds: e.target.checked ? [...child.sounds, s] : child.sounds.filter((x) => x !== s) } }))} />
-                <span>{SOUND_LABEL[s]}</span>
-              </label>
-            ))}
-          </fieldset>
+          <details>
+            <summary>Change sounds</summary>
+            <SoundPicker value={child.sounds} set={(sounds) => update(() => ({ child: { ...child, sounds } }))} />
+          </details>
+          <details>
+            <summary>Change what you notice</summary>
+            <NeedPicker value={child.needs} set={(needs) => update((s) => ({
+              child: { ...child, needs },
+              // Steps already done or added are kept.
+              ladder: s.ladder.some((l) => l.done || !/^l\d+$/.test(l.id)) ? s.ladder : ladderFor(needs),
+            }))} />
+          </details>
         </section>
 
         <section>
           <h2>At home</h2>
-          {child.stutters ? (
-            <>
-              <p><strong>Do:</strong> keep eye contact, wait, and answer what they said. Let them finish every word.</p>
-              <p><strong>Skip:</strong> “slow down”, “take a breath”, “start over”. It sounds kind, but it tells a child their talking is a problem, and it does not help.</p>
-            </>
-          ) : (
+          {child.needs.map((n) => (
+            <div key={n}>
+              <h3>{NEEDS[n].name}</h3>
+              <p><strong>Do:</strong> {NEEDS[n].home.do}</p>
+              <p><strong>Skip:</strong> {NEEDS[n].home.skip}</p>
+              {(NEEDS[n].always || !child.hasTherapist) && <p className="muted">{NEEDS[n].see}</p>}
+            </div>
+          ))}
+          {!child.needs.includes("stutter") && (
             <p>Answer what your child said first. Then, if a sound was clear, tell them you noticed. Leave the unclear ones alone in real talk.</p>
           )}
           <p>Two or three short days beat one long one. Tui stops after 15 minutes on purpose, and nothing is lost by missing a day.</p>

@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from "react";
+import { NEED_IDS, NEEDS, type Need } from "../logic/needs";
+import { INFO, SOUND_GROUPS, type Sound } from "../logic/sounds";
 import type { Permissions } from "../logic/types";
 
 export const go = (view: string) => {
@@ -69,8 +71,34 @@ export function AiChoices({ value, set }: { value: AiUse; set: (v: Partial<AiUse
   return (
     <>
       <Toggle on={value.aiTalk} set={(v) => set({ aiTalk: v })} title="Let AI talk with my child">In Talk Time, AI answers your child freely. Off, Tui uses conversations we wrote. Sends what your child says, as typed-out text, and their age. Tui takes out the nickname and other details it recognizes, but it can miss some.</Toggle>
-      <Toggle on={value.aiWriting} set={(v) => set({ aiWriting: v })} title="Let AI write for grown-ups">Explains the plan, and writes weekly summaries, therapist notes and word lists. Sends age, interests, whether your child stutters, and speech check and practice results. Never what your child says in Talk Time.</Toggle>
+      <Toggle on={value.aiWriting} set={(v) => set({ aiWriting: v })} title="Let AI write for grown-ups">Explains the plan, and writes weekly summaries, therapist notes and word lists. Sends age, interests, what you told us you notice about their speech, and speech check and practice results. Never what your child says in Talk Time.</Toggle>
       <p className="muted">Both go through our server to Anthropic, the company that makes the AI. Recordings are never sent.</p>
     </>
   );
+}
+
+/** Every sound, with the way a parent might hear it go wrong. The rarer ones stay folded unless one is chosen. */
+export function SoundPicker({ value, set }: { value: Sound[]; set: (v: Sound[]) => void }) {
+  return SOUND_GROUPS.map((g, i) => {
+    const boxes = (
+      <div className="sound-list">
+        {g.sounds.map((s) => (
+          <label key={s} className="check">
+            <input type="checkbox" checked={value.includes(s)} onChange={(e) => set(e.target.checked ? [...value, s] : value.filter((x) => x !== s))} />
+            <span><strong>{INFO[s].label}</strong> <span className="muted">{INFO[s].example}</span></span>
+          </label>
+        ))}
+      </div>
+    );
+    return i === 0 ? <div key={g.title}>{boxes}</div> : <details key={g.title} open={g.sounds.some((s) => value.includes(s)) || undefined}><summary>{g.title}</summary>{boxes}</details>;
+  });
+}
+
+export function NeedPicker({ value, set }: { value: Need[]; set: (v: Need[]) => void }) {
+  return NEED_IDS.map((n) => (
+    <label key={n} className="check">
+      <input type="checkbox" checked={value.includes(n)} onChange={(e) => set(e.target.checked ? [...value, n] : value.filter((x) => x !== n))} />
+      <span>{NEEDS[n].sign}</span>
+    </label>
+  ));
 }

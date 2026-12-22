@@ -1,7 +1,9 @@
 import { activeMinutes, BLOCK, DAILY_MINUTES, doneForToday, trialsToday } from "../logic/chain";
+import { activitiesFor } from "../logic/needs";
 import { SCENARIOS } from "../logic/scenarios";
 import { useApp } from "../logic/store";
-import { isScored, SOUND_LABEL } from "../logic/types";
+import { inWords } from "../logic/sounds";
+import { isScored } from "../logic/types";
 import { go } from "../ui/bits";
 import { Tui } from "../ui/Tui";
 
@@ -17,7 +19,7 @@ export function Home() {
   const talkedToday = app.talks.filter((t) => new Date(t.t).toDateString() === new Date(now).toDateString());
   const scene = plan && SCENARIOS.find((s) => s.id === plan.scenes[app.talks.length % plan.scenes.length]);
   const steps = plan ? [
-    ...child.sounds.map((s) => ({ text: `One round of ${SOUND_LABEL[s]}`, done: today.filter((t) => t.sound === s).length >= BLOCK })),
+    ...child.sounds.map((s) => ({ text: `One round of ${inWords(s)}`, done: today.filter((t) => t.sound === s).length >= BLOCK })),
     ...(scene ? [{ text: talkedToday.length ? "Talk Time" : `Talk Time: ${scene.title}`, done: talkedToday.length > 0 }] : []),
   ] : [];
   return (
@@ -49,7 +51,7 @@ export function Home() {
           <strong>Talk Time</strong>
           <span>Try out real talking with Tui</span>
         </button>
-        {child.stutters && (
+        {activitiesFor(child.needs, child.hasTherapist).length > 0 && (
           <button className="door mine" onClick={() => go("mytalk")}>
             <span className="door-icon" aria-hidden="true">⛰️</span>
             <strong>My Talk</strong>

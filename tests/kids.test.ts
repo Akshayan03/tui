@@ -25,7 +25,7 @@ describe("what leaves the device", () => {
     ["we played at school in the street", "we played at school in the street"],
   ])("%s", (from, to) => expect(withoutDetails(from, "Biscuit")).toBe(to));
 
-  const child = { nickname: "Biscuit", age: 7, sounds: ["r" as const], stutters: false, interests: "frogs", hasTherapist: false };
+  const child = { nickname: "Biscuit", age: 7, sounds: ["r" as const], needs: [], interests: "frogs", hasTherapist: false };
   const req = (text: string) => ({ scenario: SCENARIOS[0].id, age: 7, turns: [{ who: "tui" as const, text: "Hi!" }, { who: "child" as const, text }] });
   const stats: Stats = { age: 7, days: 1, minutes: 5, talks: 0, engineAgreement: { same: 0, total: 0 }, sounds: [] };
   const fetched = vi.fn(async (_url: string, _init: { body: string }) => new Response(JSON.stringify({ reply: "Cup or cone?", concern: null, done: false, source: "ai" })));

@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { PlanRequest } from "../src/logic/api";
 import { agreement, buildPlan, builtInPlanText, combine, findPatterns, PATTERNS, planFacts, SENTENCES, suggest, swap, TALK_GOALS, type CheckedWord, type PatternId, type TalkAnswers } from "../src/logic/check";
+import { activitiesFor, ladderFor, NEED_IDS, NEEDS } from "../src/logic/needs";
 import { hasOneTarget } from "../src/logic/content";
 import { SCENARIOS } from "../src/logic/scenarios";
 import type { Child } from "../src/logic/types";
 
-const child = (over: Partial<Child> = {}): Child => ({ nickname: "Zed", age: 7, sounds: [], stutters: false, interests: "trains", hasTherapist: false, ...over });
+const child = (over: Partial<Child> = {}): Child => ({ nickname: "Zed", age: 7, sounds: [], needs: [], interests: "trains", hasTherapist: false, ...over });
 const talk = (over: Partial<TalkAnswers> = {}): TalkAnswers => ({ understood: "most", goals: [], otherLanguage: false, ...over });
 /** Every word clear, except the ones named. */
 const words = (heard: Record<string, string> = {}): CheckedWord[] =>
@@ -14,7 +15,7 @@ const words = (heard: Record<string, string> = {}): CheckedWord[] =>
 describe("check sentences", () => {
   it("gives every pattern at least two chances", () => {
     for (const p of Object.keys(PATTERNS) as PatternId[])
-      expect(SENTENCES.flatMap((s) => s.targets).filter((t) => t.variants.some((v) => v.pattern === p)).length, p).toBeGreaterThanOrEqual(2);
+      expect(SENTENCES.flatMap((s) => s.targets).filter((t) => [...t.variants, ...(t.ear ?? [])].some((v) => v.pattern === p)).length, p).toBeGreaterThanOrEqual(2);
   });
   it("names words that are really in the sentence, and changes only them", () => {
     for (const s of SENTENCES) for (const t of s.targets) for (const v of t.variants) {
@@ -89,10 +90,38 @@ describe("patterns and plan", () => {
     expect(young.later[0].sound).toBe("r");
     expect(buildPlan(child({ age: 4, hasTherapist: true }), w, talk(), 0).focus[0].sound).toBe("r");
   });
-  it("sends patterns Tui cannot help with to a therapist instead of drilling them", () => {
-    const plan = buildPlan(child(), words({ cat: "tat", get: "det", cup: "tup" }), talk(), 0);
-    expect(plan.focus).toEqual([]);
-    expect(plan.refer.join()).toContain("K and G");
+  it("practices a change it can help with, and still sends an overdue one to a therapist", () => {
+    const w = words({ cat: "tat", cup: "tup" });
+    const plan = buildPlan(child(), w, talk(), 0);
+    expect(plan.focus).toMatchObject([{ sound: "k" }]);
+    expect(plan.refer.join()).toContain("K comes out as T");
+    expect(buildPlan(child({ hasTherapist: true }), w, talk(), 0).refer).toEqual([]);
+  });
+  it("never drills a change that isn't part of ordinary learning, unless a therapist is involved", () => {
+    const back = words({ Ten: "Ken", tub: "cub" });
+    const alone = buildPlan(child(), back, talk(), 0);
+    expect(alone.focus).toEqual([]);
+    expect(alone.refer.join()).toContain("other way round");
+    expect(buildPlan(child({ hasTherapist: true }), back, talk(), 0).focus).toMatchObject([{ sound: "t" }]);
+    for (const heard of [{ sock: "slushy", soup: "slushy" }, { Mom: "Bob", nest: "dest" }] as Record<string, string>[]) {
+      const plan = buildPlan(child({ hasTherapist: true }), words(heard), talk(), 0);
+      expect(plan.focus).toEqual([]);
+      expect(plan.refer).toHaveLength(1);
+    }
+  });
+  it("starts with the family's worry, then whatever is most overdue", () => {
+    const w = words({ rabbit: "wabbit", robot: "wobot", cat: "tat", cup: "tup", sheep: "seep", shoe: "sue" });
+    expect(buildPlan(child(), w, talk(), 0).focus.map((f) => f.sound)).toEqual(["k", "sh"]);
+    expect(buildPlan(child({ sounds: ["r"] }), w, talk(), 0).focus.map((f) => f.sound)).toEqual(["r", "k"]);
+  });
+  it("lists one sound once, even when it changes in two ways", () => {
+    const plan = buildPlan(child({ sounds: ["s"] }), words({ sock: "thock", soup: "toup" }), talk(), 0);
+    expect(plan.focus.map((f) => f.sound)).toEqual(["s"]);
+  });
+  it("says how much was not heard when a child stops halfway", () => {
+    const half = words().map((w) => (SENTENCES.findIndex((s) => s.id === w.sentence) < 12 ? w : { ...w, heard: "unsure" }));
+    expect(buildPlan(child(), words(), talk(), 0).unheard).toBe(0);
+    expect(buildPlan(child(), half, talk(), 0).unheard).toBeGreaterThan(5);
   });
   it("does not call a dialect feature an error", () => {
     const w = words({ think: "fink", thumb: "fum", dog: "daw", big: "bi" });
@@ -110,7 +139,7 @@ describe("patterns and plan", () => {
     expect(buildPlan(child(), words(), talk({ understood: "half" }), 0).refer).toHaveLength(1);
     expect(buildPlan(child({ age: 4 }), words(), talk({ understood: "half" }), 0).refer).toEqual([]);
     expect(buildPlan(child({ age: 4 }), words(), talk({ understood: "little" }), 0).refer).toHaveLength(1);
-    expect(buildPlan(child({ stutters: true }), words(), talk(), 0).refer.join()).toContain("Stuttering");
+    expect(buildPlan(child({ needs: ["stutter"] }), words(), talk(), 0).refer.join()).toContain("Stuttering");
   });
   it("still gives a child with clear speech something to do", () => {
     const plan = buildPlan(child(), words(), talk({ goals: ["join"] }), 0);
@@ -124,5 +153,27 @@ describe("patterns and plan", () => {
     const facts = planFacts(c, { words: w, talk: t, plan: buildPlan(c, w, t, 0) });
     expect(PlanRequest.safeParse(facts).error).toBeUndefined();
     expect(JSON.stringify(facts)).not.toContain("Zed");
+  });
+});
+
+describe("beyond single sounds", () => {
+  it("sends every one of them to a professional when no therapist is involved", () => {
+    for (const n of NEED_IDS) expect(buildPlan(child({ needs: [n] }), words(), talk(), 0).refer, n).toEqual([NEEDS[n].see]);
+  });
+  it("still asks for a doctor's look at voice and nasal speech when a therapist is involved", () => {
+    const asked = NEED_IDS.filter((n) => buildPlan(child({ needs: [n], hasTherapist: true }), words(), talk(), 0).refer.length);
+    expect(asked).toEqual(["voice", "nasal"]);
+  });
+  it("keeps movement practice shut until a therapist is involved", () => {
+    expect(activitiesFor(["apraxia", "weak"], false)).toEqual([]);
+    expect(activitiesFor(["apraxia"], true)).toContain("together");
+  });
+  it("offers nothing for nasal speech, which practice can't fix", () => {
+    expect(activitiesFor(["nasal"], true)).toEqual([]);
+  });
+  it("starts a child who can't yet speak to others with steps that need no voice, and never mentions a stutter they don't have", () => {
+    expect(ladderFor(["quiet"])[0].text).toContain("Wave");
+    expect(JSON.stringify(ladderFor(["quiet"]))).not.toContain("stutter");
+    expect(JSON.stringify(ladderFor(["stutter"]))).toContain("stutter");
   });
 });
