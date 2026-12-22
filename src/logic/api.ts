@@ -14,7 +14,7 @@ export type PackRequest = z.infer<typeof PackRequest>;
 export const TalkRequest = z.object({
   scenario: z.string().max(40),
   age: z.number().int().min(3).max(18),
-  turns: z.array(z.object({ who: z.enum(["child", "humkite"]), text: z.string().max(400) })).max(20),
+  turns: z.array(z.object({ who: z.enum(["child", "pipit"]), text: z.string().max(400) })).max(20),
 });
 export type TalkRequest = z.infer<typeof TalkRequest>;
 

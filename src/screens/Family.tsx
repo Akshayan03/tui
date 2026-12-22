@@ -78,7 +78,7 @@ export function Family() {
           ) : (
             <p>Answer what your child said first. Then, if a sound was clear, tell them you noticed. Leave the unclear ones alone in real talk.</p>
           )}
-          <p>Two or three short days beat one long one. Humkite stops after 15 minutes on purpose, and nothing is lost by missing a day.</p>
+          <p>Two or three short days beat one long one. Pipit stops after 15 minutes on purpose, and nothing is lost by missing a day.</p>
           {app.talks.length > 0 && (
             <>
               <h3>Talk Time</h3>
@@ -105,7 +105,7 @@ export function Family() {
 
       <section>
         <h2>Privacy</h2>
-        <p><button type="button" className="link" onClick={() => setReading(true)}>What Humkite keeps, and for how long</button></p>
+        <p><button type="button" className="link" onClick={() => setReading(true)}>What Pipit keeps, and for how long</button></p>
         <div className="stack">
           <Toggle on={permissions.keepClips} set={(v) => {
             update(() => ({ permissions: { ...permissions, keepClips: v } }));

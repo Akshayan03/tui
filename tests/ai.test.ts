@@ -35,7 +35,7 @@ beforeAll(async () => {
 afterAll(() => void server.close());
 beforeEach(() => { sent = []; answer = {}; });
 
-const talkReq = (text: string) => ({ scenario: SCENARIOS[0].id, age: 8, turns: [{ who: "humkite" as const, text: "Hi!" }, { who: "child" as const, text }] });
+const talkReq = (text: string) => ({ scenario: SCENARIOS[0].id, age: 8, turns: [{ who: "pipit" as const, text: "Hi!" }, { who: "child" as const, text }] });
 const stats: Stats = {
   age: 8, days: 3, minutes: 24, talks: 1, engineAgreement: { same: 9, total: 10 },
   sounds: [{ sound: "r", level: "Word", weekTries: 90, tries: 60, decided: 50, percent: 72, previousPercent: 61, selfAgreement: 80 }],

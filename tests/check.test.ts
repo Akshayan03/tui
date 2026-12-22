@@ -89,7 +89,7 @@ describe("patterns and plan", () => {
     expect(young.later[0].sound).toBe("r");
     expect(buildPlan(child({ age: 4, hasTherapist: true }), w, talk(), 0).focus[0].sound).toBe("r");
   });
-  it("sends patterns Humkite cannot help with to a therapist instead of drilling them", () => {
+  it("sends patterns Pipit cannot help with to a therapist instead of drilling them", () => {
     const plan = buildPlan(child(), words({ cat: "tat", get: "det", cup: "tup" }), talk(), 0);
     expect(plan.focus).toEqual([]);
     expect(plan.refer.join()).toContain("K and G");

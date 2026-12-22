@@ -3,7 +3,7 @@ import { SCENARIOS } from "../logic/scenarios";
 import { useApp } from "../logic/store";
 import { isScored, SOUND_LABEL } from "../logic/types";
 import { go } from "../ui/bits";
-import { Humkite } from "../ui/Humkite";
+import { Pipit } from "../ui/Pipit";
 
 export function Home() {
   const app = useApp();
@@ -23,7 +23,7 @@ export function Home() {
   return (
     <main className="home">
       <div className="sky">
-        <Humkite mood="happy" size={170} />
+        <Pipit mood="happy" size={170} />
         <div>
           <h1>Hi, {child.nickname}!</h1>
           <p>{done ? "Practice is done for today. Talk Time is still open." : today.length ? `${Math.max(1, Math.round(activeMinutes(today)))} of ${DAILY_MINUTES} minutes so far.` : "What do you want to do?"}</p>
@@ -41,13 +41,13 @@ export function Home() {
           <button className="door sound" onClick={() => go(needsWarmUp ? "warmup" : "practice")}>
             <span className="door-icon" aria-hidden="true">🪁</span>
             <strong>{needsWarmUp ? "Warm up" : "Sound practice"}</strong>
-            <span>{needsWarmUp ? "Show Humkite your voice" : "Make your sounds clear"}</span>
+            <span>{needsWarmUp ? "Show Pipit your voice" : "Make your sounds clear"}</span>
           </button>
         )}
         <button className="door talk" onClick={() => go("talk")}>
           <span className="door-icon" aria-hidden="true">💬</span>
           <strong>Talk Time</strong>
-          <span>Try out real talking with Humkite</span>
+          <span>Try out real talking with Pipit</span>
         </button>
         {child.stutters && (
           <button className="door mine" onClick={() => go("mytalk")}>

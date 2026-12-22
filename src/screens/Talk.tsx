@@ -6,11 +6,11 @@ import { introFor, SCENARIOS, type Scenario } from "../logic/scenarios";
 import { newId, update, useApp } from "../logic/store";
 import type { Feeling, TalkTurn } from "../logic/types";
 import { Back, go } from "../ui/bits";
-import { Humkite } from "../ui/Humkite";
+import { Pipit } from "../ui/Pipit";
 import { MicButton } from "../ui/MicButton";
 import { useMic } from "../ui/useMic";
 
-/** Finished scenes in a day before Humkite suggests stopping. */
+/** Finished scenes in a day before Pipit suggests stopping. */
 const ENOUGH = 3;
 
 export function Talk() {
@@ -21,8 +21,8 @@ export function Talk() {
     <main className="kid">
       <Back />
       <h1>Talk Time</h1>
-      <p className="kid-lead">{today >= ENOUGH ? "That was a lot of talking! Take a break. Real people would love to hear from you too." : "Pick something to try. Humkite never scores how you talk here."}</p>
-      <p>Humkite is a computer that plays pretend. It is not a person.</p>
+      <p className="kid-lead">{today >= ENOUGH ? "That was a lot of talking! Take a break. Real people would love to hear from you too." : "Pick something to try. Pipit never scores how you talk here."}</p>
+      <p>Pipit is a computer that plays pretend. It is not a person.</p>
       <div className="scenes">
         {SCENARIOS.map((s) => (
           <button key={s.id} className="scene" onClick={() => setScenario(s)}>
@@ -60,7 +60,7 @@ function Scene({ scenario, leave }: { scenario: Scenario; leave: () => void }) {
       turns: soFar.map(({ who, text }) => ({ who, text: text.slice(0, 400) })),
     });
     if (!alive.current) return;
-    const all: Line[] = [...soFar, { who: "humkite", text: out.reply }];
+    const all: Line[] = [...soFar, { who: "pipit", text: out.reply }];
     setLines(all);
     if (out.done)
       update((s) => ({
@@ -104,7 +104,7 @@ function Scene({ scenario, leave }: { scenario: Scenario; leave: () => void }) {
   const listen = async () => {
     setNote("");
     setBusy("listening");
-    // Long pauses are part of how some children talk. Humkite waits them out.
+    // Long pauses are part of how some children talk. Pipit waits them out.
     const rec = await record({ maxSeconds: 25, pause: child.stutters ? 4 : 2.2 });
     if (!alive.current) return;
     if (!rec) return setBusy(null);
@@ -114,13 +114,13 @@ function Scene({ scenario, leave }: { scenario: Scenario; leave: () => void }) {
       if (!alive.current) return;
       if (!text) {
         setBusy(null);
-        return setNote("Humkite's ears missed that. Say it again, or tap an answer.");
+        return setNote("Pipit's ears missed that. Say it again, or tap an answer.");
       }
       say(text, true);
     } catch {
       if (!alive.current) return;
       setBusy(null);
-      setNote("Humkite's ears are not working right now. You can tap an answer.");
+      setNote("Pipit's ears are not working right now. You can tap an answer.");
     }
   };
 
@@ -129,19 +129,19 @@ function Scene({ scenario, leave }: { scenario: Scenario; leave: () => void }) {
     go("home");
   };
 
-  const asked = Math.max(0, lines.filter((l) => l.who === "humkite").length - 1);
+  const asked = Math.max(0, lines.filter((l) => l.who === "pipit").length - 1);
   const choices = scenario.choices[Math.min(asked, scenario.choices.length - 1)];
   const mood = busy === "talking" ? "talking" : busy === "listening" ? "listening" : busy ? "thinking" : "calm";
   return (
     <main className="kid talk-scene">
       <button className="back" onClick={leave}><span aria-hidden="true">←</span> Leave</button>
       <div className="talk-head">
-        <Humkite mood={mood} size={120} />
+        <Pipit mood={mood} size={120} />
         <div><h1>{scenario.title}</h1><p>{introFor(scenario)}</p></div>
       </div>
       <div className="lines" aria-live="polite">
         {lines.map((l, i) => <p key={i} className={`line ${l.who}`}>{l.spoken ? "You talked" : l.text}</p>)}
-        {busy === "thinking" && <p className="line humkite wait">…</p>}
+        {busy === "thinking" && <p className="line pipit wait">…</p>}
         <div ref={end} />
       </div>
       {ended === "concern" ? (

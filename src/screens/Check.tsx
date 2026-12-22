@@ -8,7 +8,7 @@ import { getPlanText } from "../logic/client";
 import { playRecording, saveClip } from "../logic/clips";
 import { getState, newId, update, useApp } from "../logic/store";
 import { Back, go, GrownUpGate } from "../ui/bits";
-import { Humkite } from "../ui/Humkite";
+import { Pipit } from "../ui/Pipit";
 import { MicButton } from "../ui/MicButton";
 import { PlanView } from "../ui/PlanView";
 import { useMic } from "../ui/useMic";
@@ -49,9 +49,9 @@ export function Check() {
     return (
       <main className="kid center">
         {app.checks.length > 0 && <Back />}
-        <Humkite mood="happy" size={200} />
+        <Pipit mood="happy" size={200} />
         <h1>Let's play copycat!</h1>
-        <p className="kid-lead">Humkite says something. You say it back, your own way. There are no wrong answers.</p>
+        <p className="kid-lead">Pipit says something. You say it back, your own way. There are no wrong answers.</p>
         <button className="btn big" onClick={() => { void prepareListening().catch(() => {}); setStep(app.voice ? "sentences" : "voice"); }}>I'm ready</button>
         <p className="kid-note">Grown-up: sit close, stay quiet, and don't correct anything. It takes about five minutes.</p>
         {child.hasTherapist && app.checks.length === 0 && <button className="link" onClick={() => (update(() => ({ skippedCheck: true })), go("home"))}>Our therapist already chose the sounds</button>}
@@ -63,7 +63,7 @@ export function Check() {
   if (step === "handover")
     return (
       <main className="kid center">
-        <Humkite mood="happy" size={220} />
+        <Pipit mood="happy" size={220} />
         <h1>You did it! Now find your grown-up.</h1>
         <button className="btn big" onClick={() => setStep("review")}>I'm the grown-up</button>
       </main>
@@ -135,7 +135,7 @@ function Sentences({ takes, done }: { takes: Map<string, Take>; done: () => void
     setPhase("turn");
     if (!rec) return;
     const problem = qualityProblem(rec.samples, rec.rate);
-    if (problem === "quiet" || problem === "short") return setNote("Humkite missed that. One more time?");
+    if (problem === "quiet" || problem === "short") return setNote("Pipit missed that. One more time?");
     takes.set(s.id, { rec, suggestions: listenBack(s, rec) });
     next();
   };
@@ -157,7 +157,7 @@ function Sentences({ takes, done }: { takes: Map<string, Take>; done: () => void
       </section>
       <section className="actions" aria-live="polite">
         {phase === "model" && !takes.has(s.id) ? (
-          <button className="btn big" onClick={model}>Hear Humkite say it</button>
+          <button className="btn big" onClick={model}>Hear Pipit say it</button>
         ) : (
           <>
             <MicButton on={phase === "listening"} level={level} onClick={listen} label={phase === "listening" ? "Listening" : "My turn"} />
@@ -187,9 +187,9 @@ function FreeTalk({ takes, done }: { takes: Map<string, Take>; done: () => void 
   };
   return (
     <main className="kid center">
-      <Humkite mood={on ? "listening" : "happy"} size={200} />
+      <Pipit mood={on ? "listening" : "happy"} size={200} />
       <h1>Last one! What do you love most?</h1>
-      <p className="kid-lead">Tell Humkite all about it.</p>
+      <p className="kid-lead">Tell Pipit all about it.</p>
       <MicButton on={on} level={level} onClick={listen} label={on ? "Tap when done" : "My turn"} />
       {!on && <button className="btn quiet" onClick={done}>Skip</button>}
       <p className="kid-note">{error}</p>
@@ -207,7 +207,7 @@ function Review({ takes, done }: { takes: Map<string, Take>; done: (w: CheckedWo
     void Promise.all(SENTENCES.map(async (s) => [s.id, (await takes.get(s.id)?.suggestions) ?? null] as const)).then((all) => setReady(new Map(all)));
   }
   if (!ready)
-    return <main className="adult narrow"><h1>Listening back…</h1><p role="status">Humkite is comparing each word with the ways children often say it. This happens on your device and can take a minute.</p></main>;
+    return <main className="adult narrow"><h1>Listening back…</h1><p role="status">Pipit is comparing each word with the ways children often say it. This happens on your device and can take a minute.</p></main>;
 
   // A skipped sentence was heard by nobody, so its words stay "can't tell".
   const said = SENTENCES.filter((s) => takes.has(s.id));
@@ -217,7 +217,7 @@ function Review({ takes, done }: { takes: Map<string, Take>; done: (w: CheckedWo
   return (
     <main className="adult narrow">
       <h1>What did you hear?</h1>
-      <p>Play each one and pick what you heard. Humkite shows its own guess after you pick, and your ear decides. Accents and home languages are not mistakes.</p>
+      <p>Play each one and pick what you heard. Pipit shows its own guess after you pick, and your ear decides. Accents and home languages are not mistakes.</p>
       {said.map((s) => {
         const mine = rows.filter((r) => r.s === s);
         const quiet = mine.filter((r) => !asks(r));
@@ -230,7 +230,7 @@ function Review({ takes, done }: { takes: Map<string, Take>; done: (w: CheckedWo
             </div>
             {mine.filter(asks).map((r) => (
               <fieldset key={r.key}>
-                <legend>{r.t.word.toLowerCase()} {heard[r.key] && r.suggested && <span className="muted">{r.suggested === "unsure" ? "Humkite wasn't sure" : `Humkite guessed “${(r.suggested === "clear" ? r.t.word : r.suggested).toLowerCase()}”`}</span>}</legend>
+                <legend>{r.t.word.toLowerCase()} {heard[r.key] && r.suggested && <span className="muted">{r.suggested === "unsure" ? "Pipit wasn't sure" : `Pipit guessed “${(r.suggested === "clear" ? r.t.word : r.suggested).toLowerCase()}”`}</span>}</legend>
                 <div className="chips">
                   {[["clear", r.t.word], ...r.t.variants.map((v) => [v.heard, v.heard]), ["other", "Something else"], ["unsure", "Can't tell"]].map(([id, label]) => (
                     <button key={id} className="chip" aria-pressed={heard[r.key] === id} onClick={() => setHeard({ ...heard, [r.key]: id })}>{id === "other" || id === "unsure" ? label : label.toLowerCase()}</button>

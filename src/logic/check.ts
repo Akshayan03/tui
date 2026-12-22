@@ -15,7 +15,7 @@ export interface Pattern {
   /** Age by which it has usually gone, and how we say it. */
   goneBy: number;
   goneText: string;
-  /** Humkite can practice this one; the others go to a therapist. */
+  /** Pipit can practice this one; the others go to a therapist. */
   sound?: Sound;
   /** Also an ordinary feature of some dialects and languages, so never an error on its own. */
   dialect?: boolean;
@@ -185,7 +185,7 @@ export function buildPlan(child: Child, words: CheckedWord[], talk: TalkAnswers,
     ready.push({ sound: p.sound, level, why: `${p.plain} in ${said}. ${clear ? "Some were already clear, so start with words" : "None were clear yet, so start with the sound alone"}.` });
   }
   const unnamed = words.filter((w) => w.heard === "other").map((w) => w.word.toLowerCase());
-  if (unnamed.length >= 2) plan.refer.push(`You heard something Humkite has no name for in: ${unnamed.join(", ")}. A slushy S is one example, and it needs a therapist's ear.`);
+  if (unnamed.length >= 2) plan.refer.push(`You heard something Pipit has no name for in: ${unnamed.join(", ")}. A slushy S is one example, and it needs a therapist's ear.`);
   for (const sound of child.sounds)
     if (!found.some((f) => PATTERNS[f.pattern].sound === sound))
       plan.later.push({ sound, why: "You were worried about this one, but no change was picked today. If you still hear it in everyday talking, tell a speech-language pathologist." });
@@ -216,7 +216,7 @@ export function builtInPlanText(child: Child, plan: Plan): { overview: string; h
   const names = plan.focus.map((f) => SOUND_LABEL[f.sound]).join(" and ");
   const overview = [
     plan.refer.length ? "There is something here a speech-language pathologist should look at first." : "",
-    names ? `${plan.refer.length ? "In Humkite, the" : "The"} plan starts with ${names}, in short sessions about three days a week.` : "No sound needs practice in Humkite right now, so the plan is about talking with other people.",
+    names ? `${plan.refer.length ? "In Pipit, the" : "The"} plan starts with ${names}, in short sessions about three days a week.` : "No sound needs practice in Pipit right now, so the plan is about talking with other people.",
     plan.later.length ? `${plan.later.map((l) => SOUND_LABEL[l.sound]).join(" and ")} can wait.` : "",
   ].filter(Boolean).join(" ");
   const home = [

@@ -3,7 +3,7 @@ import { hush, speak } from "../audio/voice";
 import { newId, update, useApp } from "../logic/store";
 import type { Feeling } from "../logic/types";
 import { Back } from "../ui/bits";
-import { Humkite } from "../ui/Humkite";
+import { Pipit } from "../ui/Pipit";
 
 const READINGS = [
   { title: "The Boat", text: "A small boat went out on the big blue water. The wind was kind that day. It pushed the boat past the rocks and past the birds. When the moon came up, the boat turned for home." },
@@ -91,7 +91,7 @@ function ReadTogether() {
   let offset = 0;
   return (
     <section className="read">
-      <p>Humkite reads and you read along, both at once. Many people who stutter find that talking together feels easy.</p>
+      <p>Pipit reads and you read along, both at once. Many people who stutter find that talking together feels easy.</p>
       <div className="chips">
         {READINGS.map((r, i) => <button key={r.title} className="chip" aria-pressed={i === n} onClick={() => (hush(), setAt(null), setN(i))}>{r.title}</button>)}
       </div>
@@ -103,7 +103,7 @@ function ReadTogether() {
         })}
       </p>
       <div className="row">
-        <Humkite mood={at === null ? "calm" : "talking"} size={90} />
+        <Pipit mood={at === null ? "calm" : "talking"} size={90} />
         <button className="btn big" onClick={at === null ? play : hush}>{at === null ? "Read with me" : "Stop"}</button>
       </div>
     </section>

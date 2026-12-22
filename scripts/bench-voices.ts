@@ -18,7 +18,7 @@ const S_NO = ["shun", "she", "shock", "think", "ship"];
 const RATE = 48000;
 
 /** Made once, then reused. */
-const dir = "node_modules/.cache/humkite-words";
+const dir = "node_modules/.cache/pipit-words";
 await mkdir(dir, { recursive: true });
 
 async function speak(voice: string, text: string, name: string): Promise<Float32Array> {

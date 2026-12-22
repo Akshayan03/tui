@@ -12,7 +12,7 @@ import { Talk } from "./screens/Talk";
 import { Therapist } from "./screens/Therapist";
 import { WarmUp } from "./screens/WarmUp";
 import { go, GrownUpGate } from "./ui/bits";
-import { Humkite } from "./ui/Humkite";
+import { Pipit } from "./ui/Pipit";
 
 const view = () => location.hash.slice(1) || "home";
 
@@ -26,8 +26,8 @@ class Recover extends Component<{ children: ReactNode }, { broken: boolean }> {
     if (!this.state.broken) return this.props.children;
     return (
       <main className="kid center">
-        <Humkite size={180} />
-        <h1>Oops. That was Humkite's mistake, not yours.</h1>
+        <Pipit size={180} />
+        <h1>Oops. That was Pipit's mistake, not yours.</h1>
         <button className="btn big" onClick={() => { go("home"); location.reload(); }}>Start again</button>
       </main>
     );

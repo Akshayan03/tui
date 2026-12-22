@@ -9,7 +9,7 @@ import { readiness } from "../logic/norms";
 import { getState, newId, update, updateTrial, useApp } from "../logic/store";
 import { isScored, LEVEL_NAMES, SOUND_LABEL, type Item, type Level, type Sound, type Trial } from "../logic/types";
 import { Back, go } from "../ui/bits";
-import { Humkite } from "../ui/Humkite";
+import { Pipit } from "../ui/Pipit";
 import { LiveTarget } from "../ui/LiveTarget";
 import { MicButton } from "../ui/MicButton";
 import { useMic } from "../ui/useMic";
@@ -19,7 +19,7 @@ const PROBLEM: Record<Problem, string> = {
   clipped: "Wow, loud! Move back a little and try again.",
   short: "That one got cut off. Try again.",
   noisy: "It is noisy here. Try again in a quieter spot.",
-  unclear: "Humkite missed that one. Try again.",
+  unclear: "Pipit missed that one. Try again.",
   "mic-range": "This microphone can't hear S well. A grown-up can listen instead.",
 };
 
@@ -45,7 +45,7 @@ export function Practice() {
   if (doneForToday(app.trials, Date.now()))
     return (
       <main className="kid center">
-        <Humkite mood="happy" size={210} />
+        <Pipit mood="happy" size={210} />
         <h1>That is enough for today.</h1>
         <p className="kid-lead">Your mouth did a lot of work. Resting helps it learn.</p>
         <button className="btn big" onClick={() => go("home")}>Go home</button>
@@ -71,8 +71,8 @@ export function Practice() {
     return (
       <main className="kid center">
         <Back />
-        <Humkite size={180} />
-        <h1>Humkite has to hear your voice first.</h1>
+        <Pipit size={180} />
+        <h1>Pipit has to hear your voice first.</h1>
         <button className="btn big" onClick={() => go("warmup")}>Warm up</button>
       </main>
     );
@@ -169,7 +169,7 @@ function Block({ sound }: { sound: Sound }) {
     }[phase.move];
     return (
       <main className="kid center">
-        <Humkite mood="happy" size={200} />
+        <Pipit mood="happy" size={200} />
         <Dots verdicts={verdicts} />
         <h1>{text}</h1>
         <button
@@ -230,7 +230,7 @@ function Block({ sound }: { sound: Sound }) {
         )}
         {phase.at === "grown-up" && (
           <>
-            <h2>{phase.trial.engine ? "Humkite is not sure. " : ""}Grown-up, what did you hear?</h2>
+            <h2>{phase.trial.engine ? "Pipit is not sure. " : ""}Grown-up, what did you hear?</h2>
             <div className="row">
               <button className="btn big" onClick={() => decide(phase.trial, "yes")}>A clear {label}</button>
               <button className="btn big alt" onClick={() => decide(phase.trial, "not-yet")}>Not yet</button>
@@ -251,7 +251,7 @@ function Feedback({ trial, shown, next }: { trial: Trial; shown: boolean; next: 
   const yes = trial.verdict === "yes";
   return (
     <div className={`feedback ${shown ? (yes ? "good" : "soon") : ""}`}>
-      <Humkite mood={shown && yes ? "happy" : "calm"} size={92} />
+      <Pipit mood={shown && yes ? "happy" : "calm"} size={92} />
       <div>
         {shown ? (
           <>

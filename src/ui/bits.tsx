@@ -68,7 +68,7 @@ export type AiUse = Pick<Permissions, "aiTalk" | "aiWriting">;
 export function AiChoices({ value, set }: { value: AiUse; set: (v: Partial<AiUse>) => void }) {
   return (
     <>
-      <Toggle on={value.aiTalk} set={(v) => set({ aiTalk: v })} title="Let AI talk with my child">In Talk Time, AI answers your child freely. Off, Humkite uses conversations we wrote. Sends what your child says, as typed-out text, and their age. Humkite takes out the nickname and other details it recognizes, but it can miss some.</Toggle>
+      <Toggle on={value.aiTalk} set={(v) => set({ aiTalk: v })} title="Let AI talk with my child">In Talk Time, AI answers your child freely. Off, Pipit uses conversations we wrote. Sends what your child says, as typed-out text, and their age. Pipit takes out the nickname and other details it recognizes, but it can miss some.</Toggle>
       <Toggle on={value.aiWriting} set={(v) => set({ aiWriting: v })} title="Let AI write for grown-ups">Explains the plan, and writes weekly summaries, therapist notes and word lists. Sends age, interests, whether your child stutters, and speech check and practice results. Never what your child says in Talk Time.</Toggle>
       <p className="muted">Both go through our server to Anthropic, the company that makes the AI. Recordings are never sent.</p>
     </>

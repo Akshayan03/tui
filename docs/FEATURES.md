@@ -6,13 +6,13 @@ Each feature had to answer two questions: what problem does it solve, and how do
 - **Some:** small or mixed studies, or established clinical practice.
 - **Judgment:** a design choice. No study was found.
 
-None of this is evidence that *Humkite itself* works. That needs a pilot with real children.
+None of this is evidence that *Pipit itself* works. That needs a pilot with real children.
 
 ## Sound practice
 
 | Feature | What problem it solves | Evidence | Strength |
 |---|---|---|---|
-| **Live picture.** On R, the cloud comes down to touch Humkite. On S, the kite rises | Children often can't hear their own error, so let them see it | 108 children: early progress was 2.4 times faster with biofeedback for R ([study](https://pubs.asha.org/doi/10.1044/2025_JSLHR-25-00700)). That covered ages 9 to 15 only. Using it for S is our extension | Strong for R, judgment for S |
+| **Live picture.** On R, the cloud comes down to touch Pipit. On S, the kite rises | Children often can't hear their own error, so let them see it | 108 children: early progress was 2.4 times faster with biofeedback for R ([study](https://pubs.asha.org/doi/10.1044/2025_JSLHR-25-00700)). That covered ages 9 to 15 only. Using it for S is our extension | Strong for R, judgment for S |
 | **Warm-up.** The child says "uhhh" and "shhh" | A 5-year-old's voice is far higher than a teenager's, so fixed targets would be unfair | Measures adjusted for the speaker predict R best ([Campbell et al., 2018](https://talkbank.org/phon/access/Clinical/0docs/campbell2018.pdf)). They are weaker at ages 3 to 4 ([study](https://pubs.asha.org/doi/10.1044/2023_JSLHR-22-00713)) | Some |
 | **Three answers:** clear, not yet, not sure | A wrong "well done" teaches the wrong sound. When unsure, a grown-up decides | The best published R classifier reached 0.81 out of 1 ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC11522988)), and its field argues for keeping a human involved | Some |
 | **Five levels,** from the sound alone up to sentences | Success on one sound doesn't carry over to talking | Standard clinical ladder, also used in the AI study below | Some |
@@ -25,14 +25,14 @@ None of this is evidence that *Humkite itself* works. That needs a pilot with re
 
 ## The first speech check
 
-A child repeats 12 short sentences after Humkite, then talks freely about something they love. It takes about five minutes. Humkite compares each of 26 chosen words with the ways children often change them, a grown-up listens and decides, and the answers become a plan.
+A child repeats 12 short sentences after Pipit, then talks freely about something they love. It takes about five minutes. Pipit compares each of 26 chosen words with the ways children often change them, a grown-up listens and decides, and the answers become a plan.
 
 | Feature | What problem it solves | Evidence | Strength |
 |---|---|---|---|
 | **Repeat after me** | Free talk may never include the sound you need to hear | Repeated sentences were a valid, quick alternative to conversation in 21 children with speech delay ([study](https://pubs.asha.org/doi/10.1044/1058-0360%282004/007%29)). Single words can pick up more errors ([74 preschoolers](https://pubs.asha.org/doi/10.1044/2021_JSLHR-20-00172)), so a clear check doesn't rule out a problem | Some |
 | **Nine named patterns,** such as W for R, TH for S, T for K, or "poon" for "spoon" | "Unclear speech" isn't something you can practice. "R comes out as W" is | Six are on [ASHA's list](https://www.asha.org/practice-portal/clinical-topics/articulation-and-phonology/selected-phonological-processes/), with the ages they usually go. TH for S and F for TH use the sound ages below. S for SH uses ASHA's "most sounds by 5" | Some |
 | **A pattern needs two words** | Anyone can slip once. One word counts only if the family was already worried about that sound | Our rule | Judgment |
-| **A grown-up decides, before seeing Humkite's guess** | The software makes mistakes, and seeing its answer first would sway people | People aren't perfect either: in a small study, guesses at how much of a child's speech is understandable were off by 12 points for therapists and 19 for others ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC11903022)) | Some |
+| **A grown-up decides, before seeing Pipit's guess** | The software makes mistakes, and seeing its answer first would sway people | People aren't perfect either: in a small study, guesses at how much of a child's speech is understandable were off by 12 points for therapists and 19 for others ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC11903022)) | Some |
 | **Free talking, never scored** | Sentences can't show how a child tells a story | The parent listens and says how much a stranger would follow. Nearly all children are at least half understood by age 4, and mostly understood soon after 5 ([538 children](https://pmc.ncbi.nlm.nih.gov/articles/PMC9132140/)) | Some |
 | **Home language question** | F for TH or dropped endings are normal in some dialects and languages | ASHA says dialect differences are not errors | Some |
 | **The child never sees a result** | A first session that feels like failing a test is a bad start | Our choice | Judgment |
@@ -41,7 +41,7 @@ A child repeats 12 short sentences after Humkite, then talks freely about someth
 
 - At most two sounds at once. A child who already said some words clearly starts with words. Otherwise they start with the sound alone.
 - Sounds that are still ordinary at that age wait.
-- Patterns Humkite can't help with, such as T for K, go to a speech-language pathologist instead of being drilled.
+- Patterns Pipit can't help with, such as T for K, go to a speech-language pathologist instead of being drilled.
 - Talk Time scenes match what the parent said is hard, such as joining a game.
 - A repeat check is suggested after 10 weeks, and never lowers a level the child has earned.
 - If AI writing is on, Claude explains the plan and suggests three home activities around the child's interests. It can't change the plan.
@@ -70,7 +70,7 @@ The age for L is set to 6, from the review's statement that R and L are acquired
 
 ## For children who stutter
 
-**Humkite never counts, scores or tries to remove stuttering.** Current clinical thinking is moving toward supporting the speaker rather than chasing fluency ([study](https://pubs.asha.org/doi/10.1044/2022_LSHSS-22-00038)). There is little research comparing the approaches directly.
+**Pipit never counts, scores or tries to remove stuttering.** Current clinical thinking is moving toward supporting the speaker rather than chasing fluency ([study](https://pubs.asha.org/doi/10.1044/2022_LSHSS-22-00038)). There is little research comparing the approaches directly.
 
 | Feature | What problem it solves | Evidence | Strength |
 |---|---|---|---|
@@ -86,7 +86,7 @@ The age for L is set to 6, from the review's statement that R and L are acquired
 | **Weekly summary** in plain words | Parents don't know if practice is working | Never predicts a cure date and never compares children | Judgment |
 | **Caseload in order of need** | With 50 children, who needs you first? | Median caseload is 50 ([ASHA](https://www.asha.org/siteassets/surveys/2026-schools-survey-slp-caseload.pdf)). Fixed rules, not AI, so the order can be explained | Judgment |
 | **Chart with level changes marked** | A dip after moving from words to phrases is expected. Without the mark it looks like failure | Accuracy is only compared within one level | Judgment |
-| **Check Humkite's ear** | The therapist can hear a recording and overrule the app. The agreement rate appears after 10 checks | Human-in-the-loop, as the AI research recommends | Some |
+| **Check Pipit's ear** | The therapist can hear a recording and overrule the app. The agreement rate appears after 10 checks | Human-in-the-loop, as the AI research recommends | Some |
 | **Word packs by interest** | A child who loves robots will say "robot" 80 times | AI writes them, code removes any word that could confuse scoring, and the therapist approves each one | Judgment |
 | **Note draft** | Too much non-therapy work is therapists' top reported barrier, named by 28% ([ASHA](https://www.asha.org/siteassets/surveys/2026-schools-survey-slp-caseload.pdf)) | Can't be approved until the clinician fills in the parts only they know | Some |
 | **Message to the child** | Keeps the real relationship in view | | Judgment |
@@ -116,7 +116,7 @@ A parent makes two separate choices: AI may talk with the child, and AI may writ
 
 ## What was tested
 
-- **115 automated tests** cover scoring, practice rules, the speech check and plan, privacy, what Humkite may say to a child, AI requests and AI failures. They pass.
+- **115 automated tests** cover scoring, practice rules, the speech check and plan, privacy, what Pipit may say to a child, AI requests and AI failures. They pass.
 - **Full run in a browser** at phone, tablet and laptop sizes, with recorded voices played through a stand-in microphone: warm-up, scoring, conversation, safety flag, recording review and deletion.
 - **Computer voice benchmark** (`npm run bench`, macOS only). Seven voices, each at normal and raised pitch:
 
@@ -143,6 +143,6 @@ The S result needs care. Two natural-sounding voices scored 40 out of 40. On two
 3. The parent checkbox isn't verified consent under COPPA.
 4. Live Claude replies haven't been checked, because the saved sign-in on this computer has expired. The requests and every failure path were tested against a stand-in.
 5. Taking personal details out of a child's words is done with patterns. It misses some, so the parent's choice says so.
-6. Anthropic has [requirements for products used by minors](LEGAL.md#2-ai-that-talks-with-children) that Humkite doesn't fully meet yet, such as monitoring.
+6. Anthropic has [requirements for products used by minors](LEGAL.md#2-ai-that-talks-with-children) that Pipit doesn't fully meet yet, such as monitoring.
 7. American English only. Accents and dialects are differences, not disorders, and scoring hasn't been checked for them.
 8. The name was chosen because H and M are early sounds a child can say. Its trademark hasn't been checked.
