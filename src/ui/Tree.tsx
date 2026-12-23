@@ -21,7 +21,7 @@ const SPOTS: P[] = (() => {
     ...Array.from({ length: 9 }, (_, i) => at(BRANCHES[1], 0.2 + i * 0.1)),
     ...Array.from({ length: 9 }, (_, i) => at(BRANCHES[2], 0.2 + i * 0.1)),
     ...Array.from({ length: 6 }, (_, i) => at(BRANCHES[3], 0.25 + i * 0.15)),
-  ].filter(([x]) => x < 262 || x > 345 || false);
+  ].filter(([x]) => x < 262 || x > 345);
   // 17 shares no factor with the length, so this visits every spot once in a scattered order.
   return all.map((_, i) => all[(i * 17 + 5) % all.length]);
 })();
@@ -54,7 +54,7 @@ export function Tree({ flowers, fresh = false, happy = false }: { flowers: numbe
         {shown.map(([x, y], i) => <Flower key={i} x={x} y={y + 3} tilt={((i * 37) % 26) - 13} fresh={fresh && i === shown.length - 1} />)}
         {guests.map((g, i) => {
           const [x, y] = [[196, 62], [440, 40], [110, 60], [520, 34]][i];
-          return <text key={g.name} x={x} y={y - 4} fontSize="30" textAnchor="middle">{g.emoji}</text>;
+          return <text key={g.name} x={x} y={y + 9} fontSize="30" textAnchor="middle">{g.emoji}</text>;
         })}
       </svg>
       <div className="tree-bird"><Tui mood={happy ? "happy" : "calm"} size={110} /></div>

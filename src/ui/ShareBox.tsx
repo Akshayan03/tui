@@ -1,5 +1,5 @@
 import qrcode from "qrcode-generator";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "./Icon";
 
 /** The link as a square to scan. Drawn here, so the link is never sent to a QR service. */
@@ -21,11 +21,15 @@ function Qr({ text }: { text: string }) {
   );
 }
 
-export function ShareBox({ link, title, children, print }: { link: string; title: string; children?: React.ReactNode; print?: boolean }) {
+export function ShareBox({ link, title, children, print, reveal }: { link: string; title: string; children?: React.ReactNode; print?: boolean; reveal?: boolean }) {
   const [copied, setCopied] = useState<"yes" | "no" | null>(null);
   const copy = () => navigator.clipboard.writeText(link).then(() => setCopied("yes"), () => setCopied("no"));
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (reveal) box.current?.scrollIntoView({ block: "center" });
+  }, [reveal]);
   return (
-    <div className="share-box">
+    <div className="share-box" ref={box}>
       <Qr text={link} />
       <div className="stack">
         <h3>{title}</h3>

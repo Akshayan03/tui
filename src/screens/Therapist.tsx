@@ -12,7 +12,7 @@ import { isSample, newId, update, updateTrial, useApp } from "../logic/store";
 import { weeklyStats } from "../logic/summaries";
 import { triage } from "../logic/triage";
 import { LEVEL_NAMES, LEVELS, SOUND_LABEL, SOUNDS, isScored, type AppState, type Level, type NoteRecord, type Sound } from "../logic/types";
-import { Back, go, WrittenBy } from "../ui/bits";
+import { Back, day, go, WrittenBy } from "../ui/bits";
 import { HomeworkView, PrintSheet } from "../ui/HomeworkView";
 import { Icon } from "../ui/Icon";
 import { PlanView } from "../ui/PlanView";
@@ -152,7 +152,7 @@ function RemoteCase({ c }: { c: ChildCase }) {
           <h2>Practice at home</h2>
           {last && stats ? (
             <>
-              <p>{last.days} {last.days === 1 ? "day" : "days"}, {last.minutes} minutes in the week to {new Date(last.t).toLocaleDateString()}. {last.talks > 0 && `${last.talks} Talk Time ${last.talks === 1 ? "scene" : "scenes"}.`}</p>
+              <p>{last.days} {last.days === 1 ? "day" : "days"}, {last.minutes} minutes in the week to {day(last.t)}. {last.talks > 0 && `${last.talks} Talk Time ${last.talks === 1 ? "scene" : "scenes"}.`}</p>
               {last.sounds.map((x) => (
                 <div key={x.s} className="stack">
                   <Trend points={pointsFrom(x.pts)} title={`${SOUND_LABEL[x.s]} on target, by practice day`} />
@@ -238,9 +238,9 @@ function SpeechCheck({ result, earlier }: { result: CheckResult; earlier?: Check
   const { flagged, same } = checkAgreement(result.words);
   return (
     <section>
-      <h2>Speech check, {new Date(result.t).toLocaleDateString()}</h2>
+      <h2>Speech check, {day(result.t)}</h2>
       <p>
-        {changed(result)} of {heard(result)} words changed{earlier && `, compared with ${changed(earlier)} of ${heard(earlier)} on ${new Date(earlier.t).toLocaleDateString()}`}. The parent decided every word Tui flagged or was unsure about, and could change the rest.
+        {changed(result)} of {heard(result)} words changed{earlier && `, compared with ${changed(earlier)} of ${heard(earlier)} on ${day(earlier.t)}`}. The parent decided every word Tui flagged or was unsure about, and could change the rest.
         {flagged > 0 && ` Tui flagged ${flagged}. Picking before they saw its guess, the parent heard the same change in ${same}.`}
       </p>
       <details>
@@ -258,7 +258,7 @@ function SpeechCheck({ result, earlier }: { result: CheckResult; earlier?: Check
       </details>
       <details><summary>The plan the family sees</summary><PlanView result={result} /></details>
       {result.therapistOk
-        ? <p>You approved this plan on {new Date(result.therapistOk).toLocaleDateString()}.</p>
+        ? <p>You approved this plan on {day(result.therapistOk)}.</p>
         : <button className="btn" onClick={() => update((s) => ({ checks: s.checks.map((c) => (c.id === result.id ? { ...c, therapistOk: Date.now() } : c)) }))}>Approve this plan</button>}
       <p className="muted">To change it, set the level below, or choose different sounds on the Family page.</p>
     </section>
@@ -370,7 +370,7 @@ function Note({ stats, notes, save }: { stats: Stats; notes: NoteRecord[]; save:
       ) : (
         <button className="btn" disabled={writing} onClick={async () => { setWriting(true); setDraft(await getNote(stats)); setWriting(false); }}>{writing ? "Writing…" : "Draft a note"}</button>
       )}
-      {approved.map((n) => <details key={n.id}><summary>Approved {new Date(n.t).toLocaleDateString()}</summary><pre>{n.text}</pre></details>)}
+      {approved.map((n) => <details key={n.id}><summary>Approved {day(n.t)}</summary><pre>{n.text}</pre></details>)}
     </section>
   );
 }

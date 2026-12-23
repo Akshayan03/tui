@@ -4,6 +4,7 @@ import { applyHomework, readHomework, readReport, type Homework, type Report } f
 import { getState, update, useApp } from "../logic/store";
 import { SOUND_LABEL } from "../logic/types";
 import { HomeworkView } from "../ui/HomeworkView";
+import { day } from "../ui/bits";
 import { Tui } from "../ui/Tui";
 
 /** Moves on without leaving the contents of the link in the address bar or the back button. */
@@ -86,7 +87,7 @@ export function ReportIn({ code }: { code: string }) {
 
 const Numbers = ({ r }: { r: Report }) => (
   <section className="summary">
-    <p>{r.days} {r.days === 1 ? "day" : "days"}, {r.minutes} minutes in the week to {new Date(r.t).toLocaleDateString()}.</p>
+    <p>{r.days} {r.days === 1 ? "day" : "days"}, {r.minutes} minutes in the week to {day(r.t)}.</p>
     <ul>{r.sounds.map((x) => <li key={x.s}>{SOUND_LABEL[x.s]}: {x.w} tries{x.p !== null && `, ${x.p}% on target`}{x.g[1] > 0 && `, understood ${x.g[0]} of ${x.g[1]} in the Guess Game`}</li>)}</ul>
   </section>
 );

@@ -23,7 +23,7 @@ export const HomeworkSchema = z.object({
   t: z.number().int(),
   sounds: z.array(z.object({ s: SoundId, l: LevelId, w: z.array(z.string().min(1).max(60)).max(16) })).min(1).max(3),
   /** Rounds of each sound a day, and days a week. */
-  rounds: z.number().int().min(1).max(4),
+  rounds: z.number().int().min(1).max(8),
   days: z.number().int().min(1).max(7),
   /** Keep the child at this level until the therapist moves them. */
   hold: z.boolean(),
@@ -121,7 +121,7 @@ export function applyHomework(s: AppState, h: Homework): Partial<AppState> {
 const DAY = 86_400_000;
 const FOUR_WEEKS = 28 * DAY;
 /** A calendar day as one number, the same day for the family and the therapist even in different time zones. */
-const dayNumber = (localMidnight: number) => {
+export const dayNumber = (localMidnight: number) => {
   const d = new Date(localMidnight);
   return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY;
 };

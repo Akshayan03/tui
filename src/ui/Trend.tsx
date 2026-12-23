@@ -2,8 +2,8 @@ import { useState } from "react";
 import type { DayPoint } from "../logic/chain";
 import { LEVEL_NAMES } from "../logic/types";
 
-const W = 640;
-const H = 220;
+const W = 440;
+const H = 190;
 const PAD = { left: 40, right: 48, top: 30, bottom: 28 };
 const short = (t: number) => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 

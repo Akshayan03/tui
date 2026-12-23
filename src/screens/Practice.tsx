@@ -219,7 +219,7 @@ function Block({ sound, again }: { sound: Sound; again: () => void }) {
       </header>
 
       <section className="stage">
-        {showLive ? <LiveTarget mic={mic} sound={sound as "r" | "s"} voice={voice!} active={listening} /> : item.emoji && <div className="picture" aria-hidden="true">{item.emoji}</div>}
+        {showLive ? <LiveTarget mic={mic} sound={sound as "r" | "s"} voice={voice!} active={listening} ended={phase.at === "feedback" && phase.shown ? phase.trial.verdict : undefined} /> : item.emoji && <div className="picture" aria-hidden="true">{item.emoji}</div>}
         <p className={`kid-word ${item.text.length > 14 ? "long" : ""}`}><Marked text={item.text} sound={sound} /></p>
       </section>
 

@@ -36,10 +36,10 @@ export interface DemoStep {
 
 /** The two-minute path. docs and deliver/DEMO.md follow the same order. */
 export const DEMO_STEPS: DemoStep[] = [
-  { id: "home", view: "home", title: "Meet Mika", say: "Mika is 7 and says “wabbit”. This is today’s homework from Mika’s therapist." },
-  { id: "practice", view: "practice/r", title: "See your R", say: "Play “wuh”, then “rrr”. The cloud comes down only on a real R." },
-  { id: "guess", view: "guess/k", title: "Guess Game", say: "For sounds a computer can’t judge, a grown-up guesses without knowing the word." },
-  { id: "tree", view: "tree", title: "Rewards", say: "Every finished round opens a flower. Flowers never fall, so a sick day costs nothing." },
+  { id: "home", view: "home", title: "Meet Mika", say: "Mika is 7 and says “wabbit”. Mika’s therapist set today’s homework." },
+  { id: "practice", view: "practice/r", title: "See your R", say: "Play the W one, then the R one. The cloud only drops for a real R." },
+  { id: "guess", view: "guess/k", title: "Guess Game", say: "Tui can’t judge every sound. A grown-up who can’t see the word can." },
+  { id: "tree", view: "tree", title: "Rewards", say: "A finished round opens a flower. They never fall, so a sick day costs nothing." },
   { id: "family", view: "family", title: "What parents see", say: "Plain words, a path and the week. No diagnosis, no score out of 100." },
   { id: "therapist", view: "therapist", title: "What therapists see", say: "Who needs a decision first, and next week’s homework in under a minute." },
 ];

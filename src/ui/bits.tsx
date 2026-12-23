@@ -106,3 +106,6 @@ export function NeedPicker({ value, set }: { value: Need[]; set: (v: Need[]) => 
     </label>
   ));
 }
+
+/** "Dec 21", in the reader's own language. */
+export const day = (t: number) => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });

@@ -20,7 +20,7 @@ import { ShareBox } from "../ui/ShareBox";
 import { Trend } from "../ui/Trend";
 import { Week } from "../ui/Week";
 import { Privacy } from "./Privacy";
-import { AiChoices, Back, go, NeedPicker, SoundPicker, Toggle, WrittenBy } from "../ui/bits";
+import { AiChoices, Back, day, go, NeedPicker, SoundPicker, Toggle, WrittenBy } from "../ui/bits";
 
 export function Family() {
   const app = useApp();
@@ -57,7 +57,7 @@ export function Family() {
           )}
         </div>
         {sharing && (
-          <ShareBox link={link} title="This week's report">
+          <ShareBox link={link} title="This week's report" reveal>
             <p>Your therapist scans this or opens the link. It holds practice numbers only: no name, no age, no recordings, nothing said in Talk Time. It travels inside the link, not through us, so send it only to them.</p>
           </ShareBox>
         )}
@@ -126,7 +126,7 @@ export function Family() {
         <h2>{child.nickname}'s plan</h2>
         {app.checks.length ? (
           <details>
-            <summary>From the speech check on {new Date(app.checks.at(-1)!.t).toLocaleDateString()}</summary>
+            <summary>From the speech check on {day(app.checks.at(-1)!.t)}</summary>
             <PlanView result={app.checks.at(-1)!} />
           </details>
         ) : <p>No speech check yet.</p>}

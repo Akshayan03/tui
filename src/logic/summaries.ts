@@ -48,7 +48,7 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 export function builtInSummary(s: Stats): string {
   if (s.sounds.every((x) => x.weekTries === 0) && s.talks === 0)
     return "No practice this week. That is fine. A few minutes on two or three days is plenty to start again.";
-  const lines = [`This week had practice on ${plural(s.days, "day")}, about ${plural(s.minutes, "minute")} in all.`];
+  const lines = [`Practice on ${plural(s.days, "day")} in the last 7, about ${plural(s.minutes, "minute")} in all.`];
   for (const x of s.sounds) {
     const label = SOUND_LABEL[x.sound];
     if (x.weekTries === 0) continue;

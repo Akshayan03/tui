@@ -4,6 +4,7 @@ import { startingLevels } from "./store";
 import { demoVoice } from "./demo";
 import { isScored, LEVEL_NAMES, type AppState, type Child, type Level, type Sound, type Trial } from "./types";
 import type { Case } from "./caseload";
+import { dayNumber } from "./share";
 
 const DAY = 86_400_000;
 
@@ -98,11 +99,11 @@ export function sampleCases(now: number): Case[] {
     const quiet = c.stats.days === 0;
     const to = x.percent ?? x.previousPercent!;
     const from = Math.max(20, to - 26 + n * 4);
-    const today = Math.floor(now / DAY);
+    const today = dayNumber(now);
     const t = now - (quiet ? 4 : c.daysSince!) * DAY;
     return {
       id, label: c.name, age: c.age, addedAt: now - 40 * DAY, sample: true,
-      homework: { v: 1, id, t: now - 8 * DAY, sounds: [{ s: x.sound, l, w: [] }], rounds: 3, days: 3, hold: false, note: "" },
+      homework: { v: 1, id, t: now - 8 * DAY, sounds: [{ s: x.sound, l, w: [] }], rounds: 6, days: 3, hold: false, note: "" },
       reports: [{
         v: 1, id, t, days: c.stats.days, minutes: c.stats.minutes, talks: 1,
         sounds: [{ s: x.sound, l, w: x.weekTries, n: x.tries, d: x.decided, p: x.percent, q: x.previousPercent, self: null, g: [3, 5] as [number, number],

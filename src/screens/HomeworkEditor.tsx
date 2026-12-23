@@ -8,6 +8,9 @@ import { LEVELS, LEVEL_NAMES, SOUND_LABEL, SOUNDS, type Level, type Sound } from
 import { Toggle } from "../ui/bits";
 import { Icon } from "../ui/Icon";
 
+/** Starts near 24 tries a day however many sounds there are. */
+const ROUNDS = [6, 6, 3, 2];
+
 type Row = Homework["sounds"][number];
 
 function Stepper({ label, value, set, min, max }: { label: string; value: number; set: (n: number) => void; min: number; max: number }) {
@@ -24,7 +27,7 @@ function Stepper({ label, value, set, min, max }: { label: string; value: number
 /** Next week's practice in under a minute: it opens filled in, and every part can be changed. */
 export function HomeworkEditor({ id, age, last, suggested, done, label }: { id?: string; age: number; last: Homework | null; suggested: Suggestion[]; done: (h: Homework) => void; label: string }) {
   const [rows, setRows] = useState<Row[]>(() => suggested.slice(0, 3).map((x) => ({ s: x.sound, l: x.level, w: last?.sounds.find((y) => y.s === x.sound)?.w ?? [] })));
-  const [rounds, setRounds] = useState(last?.rounds ?? 3);
+  const [rounds, setRounds] = useState(last?.rounds ?? ROUNDS[Math.min(suggested.length, 3)]);
   const [days, setDays] = useState(last?.days ?? 3);
   const [hold, setHold] = useState(last?.hold ?? false);
   const [note, setNote] = useState("");
@@ -45,7 +48,7 @@ export function HomeworkEditor({ id, age, last, suggested, done, label }: { id?:
         </label>
       )}
       <div className="row">
-        <Stepper label="Rounds a day" value={rounds} set={setRounds} min={1} max={4} />
+        <Stepper label="Rounds a day" value={rounds} set={setRounds} min={1} max={8} />
         <Stepper label="Days a week" value={days} set={setDays} min={1} max={7} />
       </div>
       <p className="muted">{tries ? `About ${tries} tries a day${tries > DAILY_TRIALS ? `. Tui stops at ${DAILY_TRIALS}` : ""}.` : "Add at least one sound."}</p>
@@ -85,7 +88,7 @@ function SoundRow({ row, why, early, age, change, remove }: { row: Row; why?: st
         <summary>Add your own words</summary>
         <div className="row">
           <label className="field grow"><span className="sr">Words for {label}</span>
-            <input value={typed} placeholder="Words or short sentences, split by commas" onChange={(e) => setTyped(e.target.value)}
+            <input value={typed} placeholder="robot, a red hat" onChange={(e) => setTyped(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(typed); setTyped(""); } }} />
           </label>
           <button type="button" className="btn quiet" disabled={!typed.trim()} onClick={() => (add(typed), setTyped(""))}>Add</button>
