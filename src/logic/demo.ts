@@ -37,7 +37,7 @@ export interface DemoStep {
 /** The two-minute path. */
 export const DEMO_STEPS: DemoStep[] = [
   { id: "home", view: "home", title: "Meet Mika", say: "Mika is 7 and says “wabbit”. Mika’s therapist set today’s homework." },
-  { id: "practice", view: "practice/r", title: "See your R", say: "Play the W one, then the R one. The cloud only drops for a real R." },
+  { id: "practice", view: "practice/r", title: "See your R", say: "Play W, then R. The cloud only drops for a real R." },
   { id: "guess", view: "guess/k", title: "Guess Game", say: "Tui can’t judge every sound. A grown-up who can’t see the word can." },
   { id: "tree", view: "tree", title: "Rewards", say: "A finished round opens a flower. They never fall, so a sick day costs nothing." },
   { id: "family", view: "family", title: "What parents see", say: "Plain words, a path and the week. No diagnosis, no score out of 100." },

@@ -117,6 +117,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .live { --room: 480px; width: min(520px, 100%, max(240px, (100dvh - var(--room)) * 1.667)); text-align: center; }
 .live svg { display: block; width: 100%; border-radius: 24px; }
 .live figcaption { padding-top: 8px; }
+@media (min-width: 761px) { .live figcaption { margin-inline: -80px; } }
 .live-hit svg { box-shadow: 0 0 0 6px var(--sun); }
 
 .feedback { display: flex; align-items: center; gap: 20px; padding: 18px 22px; border-radius: 24px; background: #fff; text-align: left; max-width: 720px; }
