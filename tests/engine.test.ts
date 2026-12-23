@@ -1,86 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { neutralF3, qualityProblem, scoreR, scoreS, shCentroid, type VoiceProfile } from "../src/engine/score";
-
-const RATE = 48000;
-
-/** Small seeded generator so every run sees identical noise. */
-function noise(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 1664525 + 1013904223) % 4294967296;
-    return (s / 4294967296) * 2 - 1;
-  };
-}
-
-function resonator(f: number, bw: number) {
-  const r = Math.exp((-Math.PI * bw) / RATE);
-  const b = 2 * r * Math.cos((2 * Math.PI * f) / RATE);
-  let y1 = 0;
-  let y2 = 0;
-  return (x: number) => {
-    const y = x * (1 - b + r * r) + b * y1 - r * r * y2;
-    y2 = y1;
-    y1 = y;
-    return y;
-  };
-}
-
-/** Source-filter vowel: glottal pulses through resonances. `scale` shrinks the vocal tract. */
-function vowel(formants: number[], pitch: number, seconds: number, scale: number): Float32Array {
-  const filters = formants.map((f, i) => resonator(f * scale, 70 + i * 30));
-  const out = new Float32Array(RATE * seconds);
-  let phase = 0;
-  let tilt = 0;
-  let peak = 0;
-  for (let i = 0; i < out.length; i++) {
-    phase += (pitch * (1 + 0.02 * Math.sin(i / 3000))) / RATE;
-    let pulse = 0;
-    if (phase >= 1) {
-      phase -= 1;
-      pulse = 1;
-    }
-    tilt = pulse + 0.93 * tilt;
-    out[i] = filters.reduce((x, f) => f(x), tilt);
-    peak = Math.max(peak, Math.abs(out[i]));
-  }
-  const fade = RATE * 0.03;
-  return out.map((v, i) => ((v / peak) * 0.5 * Math.min(1, i / fade, (out.length - i) / fade)) as number);
-}
-
-function hiss(centre: number, bw: number, seconds: number, level: number, seed = 1): Float32Array {
-  const n = noise(seed);
-  const a = resonator(centre, bw);
-  const out = new Float32Array(RATE * seconds);
-  let peak = 0;
-  for (let i = 0; i < out.length; i++) {
-    out[i] = a(n());
-    peak = Math.max(peak, Math.abs(out[i]));
-  }
-  return out.map((v) => (v / peak) * level);
-}
-
-const join = (...parts: Float32Array[]) => {
-  const out = new Float32Array(parts.reduce((n, p) => n + p.length, 0));
-  let at = 0;
-  for (const p of parts) {
-    out.set(p, at);
-    at += p.length;
-  }
-  return out;
-};
-const silence = (s: number) => new Float32Array(RATE * s).map((_, i) => Math.sin(i * 12.9898) * 1e-4);
-
-const NEUTRAL = [600, 1300, 2500, 3500, 4500];
-const R = [400, 1250, 1650, 3300, 4500];
-const W = [350, 750, 2250, 3400, 4500];
-const EE = [300, 2250, 3000, 3600, 4500];
+import { EE, hiss, join, NEUTRAL, noise, R, RATE, silence, vowel, W, type Mouth } from "../src/engine/synth";
 
 describe.each([
   ["adult", 1, 120],
   ["ten-year-old", 1.2, 230],
   ["seven-year-old", 1.3, 270],
 ])("R on a synthetic %s voice", (_, scale, pitch) => {
-  const say = (f: number[]) => join(silence(0.2), vowel(f, pitch, 0.35, scale), silence(0.2));
+  const say = (f: Mouth) => join(silence(0.2), vowel(f, pitch, 0.35, scale), silence(0.2));
   const refF3 = neutralF3(join(silence(0.2), vowel(NEUTRAL, pitch, 0.8, scale), silence(0.2)), RATE);
   const profile: VoiceProfile = { refF3: refF3!, shCentroid: null, sampleRate: RATE };
 

@@ -1,15 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { hush, sayItem } from "../audio/voice";
 import type { Recording } from "../audio/recorder";
-import { score, type Problem, type Verdict } from "../engine/score";
+import { qualityProblem, score, type Problem, type Verdict } from "../engine/score";
 import { applyMove, asksSelfRating, BLOCK, DAILY_TRIALS, doneForToday, isBlockDone, moveAfter, showsFeedback, trialsToday, type Move } from "../logic/chain";
-import { saveClip } from "../logic/clips";
+import { playRecording, saveClip } from "../logic/clips";
 import { CONTENT, CUES } from "../logic/content";
+import { demoSay } from "../logic/demo";
 import { readiness } from "../logic/norms";
 import { cap, firstStep, heardAs, INFO } from "../logic/sounds";
 import { getState, newId, update, updateTrial, useApp } from "../logic/store";
+import { bloom } from "../logic/tree";
 import { isScored, LEVEL_NAMES, SOUND_LABEL, type Item, type Level, type Sound, type Trial } from "../logic/types";
 import { Back, go } from "../ui/bits";
+import { Icon } from "../ui/Icon";
+import { Reward } from "../ui/Reward";
 import { Tui } from "../ui/Tui";
 import { LiveTarget } from "../ui/LiveTarget";
 import { MicButton } from "../ui/MicButton";
@@ -30,20 +34,22 @@ type Phase =
   | { at: "rate"; trial: Trial }
   | { at: "grown-up"; trial: Trial }
   | { at: "feedback"; trial: Trial; shown: boolean }
-  | { at: "block"; move: Move; level: Level };
+  | { at: "block"; move: Move; from: Level; level: Level; before: number };
 
 function itemsFor(sound: Sound, level: Level): Item[] {
   const custom = getState().packs.filter((p) => p.sound === sound && p.level === level).flatMap((p) => p.items);
   return [...custom, ...CONTENT[sound][level]];
 }
 
-export function Practice() {
+export function Practice({ start }: { start?: string }) {
   const app = useApp();
   const child = app.child!;
   const ready = child.sounds.filter((s) => readiness(s, child.age) === "practice" || child.hasTherapist);
-  const [sound, setSound] = useState<Sound | null>(ready.length === 1 ? ready[0] : null);
+  const [sound, setSound] = useState<Sound | null>(ready.find((s) => s === start) ?? (ready.length === 1 ? ready[0] : null));
+  // Asked when a round starts, never in the middle of one, so the last try still gets its answer.
+  const [enough, setEnough] = useState(() => doneForToday(app.trials, Date.now()));
 
-  if (doneForToday(app.trials, Date.now()))
+  if (enough)
     return (
       <main className="kid center">
         <Tui mood="happy" size={210} />
@@ -77,18 +83,21 @@ export function Practice() {
         <button className="btn big" onClick={() => go("warmup")}>Warm up</button>
       </main>
     );
-  return <Block key={sound} sound={sound} />;
+  return <Block key={sound} sound={sound} again={() => setEnough(doneForToday(getState().trials, Date.now()))} />;
 }
 
-function Block({ sound }: { sound: Sound }) {
+function Block({ sound, again }: { sound: Sound; again: () => void }) {
   const app = useApp();
   const level = app.levels[sound];
   const [phase, setPhase] = useState<Phase>({ at: "ready" });
   const [verdicts, setVerdicts] = useState<Verdict[]>([]);
   const [round, setRound] = useState(0);
-  const { record, stop, mic, level: loudness, error } = useMic();
   const heardModel = useRef("");
   const voice = app.voice;
+  const demo = voice?.demo === true && isScored(sound);
+  const { record, stop, mic, level: loudness, error } = useMic(demo);
+  /** The latest try, kept in memory only until the next one, so a child can hear themselves next to Tui. */
+  const lastTry = useRef<Recording | null>(null);
   const byEngine = isScored(sound) && voice !== null && (sound === "r" || voice.shCentroid !== null);
 
   const items = useMemo(() => {
@@ -112,8 +121,12 @@ function Block({ sound }: { sound: Sound }) {
     setVerdicts(next);
     if (!isBlockDone(next)) return setPhase({ at: "ready" });
     const move = moveAfter(next);
-    const to = applyMove(level, move);
-    setPhase({ at: "block", move: to === level ? "stay" : move, level: to });
+    // A therapist can ask for a level to stay put until they have heard it.
+    const to = getState().homework?.hold ? level : applyMove(level, move);
+    const before = getState().tree.flowers;
+    // Saved now, so closing the page never loses a round.
+    update((s) => ({ levels: { ...s.levels, [sound]: to }, ...bloom(s, Date.now()) }));
+    setPhase({ at: "block", move: to === level ? "stay" : move, from: level, level: to, before });
   };
 
   const afterDecision = (trial: Trial) => setPhase({ at: "feedback", trial, shown: showsFeedback(level, verdicts.length) });
@@ -124,15 +137,20 @@ function Block({ sound }: { sound: Sound }) {
     if (keep) void saveClip(trial.id, rec).catch(() => updateTrial(trial.id, { hasClip: false }));
   };
 
-  const listen = async () => {
-    if (phase.at === "listening") {
-      stop();
-      return setPhase({ at: "ready" });
-    }
+  /** `pretend` is the demo's computer voice. It goes through the same microphone path and scoring as a child. */
+  const listen = async (pretend?: { samples: Float32Array; rate: number }) => {
+    if (phase.at === "listening") return stop();
     hush();
     setPhase({ at: "listening" });
-    const rec = await record({ maxSeconds: level >= 3 ? 8 : 4, pause: level >= 3 ? 1.2 : 0.7 });
+    const rec = await record({
+      maxSeconds: level >= 3 ? 8 : 4, pause: level >= 3 ? 1.2 : 0.7,
+      onStart: pretend && ((m) => { m.say(pretend.samples); playRecording(pretend); }),
+    });
     if (!rec) return setPhase({ at: "ready" });
+    // Silence is not a try, whoever is judging.
+    const problem = qualityProblem(rec.samples, rec.rate);
+    if (problem === "quiet" || problem === "short") return setPhase({ at: "ready", note: PROBLEM[problem] });
+    lastTry.current = rec;
     const base: Trial = { id: newId(), t: Date.now(), sound, level, text: item.text, verdict: "close", decidedBy: "grown-up" };
     if (byEngine) {
       const result = score(sound as "r" | "s", rec.samples, rec.rate, voice!);
@@ -162,36 +180,30 @@ function Block({ sound }: { sound: Sound }) {
   const today = trialsToday(app.trials, Date.now()).length;
 
   if (phase.at === "block") {
+    const held = app.homework?.hold && moveAfter(verdicts) === "up";
     const text = {
       up: `You moved up to ${LEVEL_NAMES[phase.level].toLowerCase()}s!`,
-      stay: level === 4 && moveAfter(verdicts) === "up" ? `I heard ${heardAs(sound)} in whole sentences!` : "Good work. One more round here.",
+      stay: phase.from === 4 && moveAfter(verdicts) === "up" ? `I heard ${heardAs(sound)} in whole sentences!` : held ? "Lovely round! Your therapist will want to hear these." : "Good work. That round is done.",
       down: "Let's make it easier and build back up.",
     }[phase.move];
     return (
       <main className="kid center">
-        <Tui mood="happy" size={200} />
-        <Dots verdicts={verdicts} />
+        <Reward before={phase.before} />
         <h1>{text}</h1>
-        <button
-          className="btn big"
-          onClick={() => {
-            update((s) => ({ levels: { ...s.levels, [sound]: phase.level } }));
-            setVerdicts([]);
-            setRound((r) => r + 1);
-            setPhase({ at: "ready" });
-          }}
-        >
-          Keep going
-        </button>
-        <button
-          className="btn quiet"
-          onClick={() => {
-            update((s) => ({ levels: { ...s.levels, [sound]: phase.level } }));
-            go("home");
-          }}
-        >
-          Stop here
-        </button>
+        <div className="row">
+          <button
+            className="btn big"
+            onClick={() => {
+              setVerdicts([]);
+              setRound((r) => r + 1);
+              setPhase({ at: "ready" });
+              again();
+            }}
+          >
+            Keep going
+          </button>
+          <button className="btn quiet" onClick={() => go("home")}>Stop here</button>
+        </div>
       </main>
     );
   }
@@ -203,7 +215,7 @@ function Block({ sound }: { sound: Sound }) {
       <header className="practice-top">
         <Back />
         <Dots verdicts={verdicts} />
-        <span className="muted">{today} of {DAILY_TRIALS} today</span>
+        <span className="muted" aria-label={`${today} of ${DAILY_TRIALS} tries today`}>{today}<span aria-hidden="true"> / {DAILY_TRIALS}</span></span>
       </header>
 
       <section className="stage">
@@ -214,8 +226,8 @@ function Block({ sound }: { sound: Sound }) {
       <section className="actions" aria-live="polite">
         {(phase.at === "ready" || listening) && (
           <>
-            <MicButton on={listening} level={loudness} onClick={listen} label={listening ? "Listening" : "My turn"} />
-            {!listening && (item.speak === null ? <p className="kid-note">Grown-up, say this one first. Tui can't say it well.</p> : <button className="btn quiet" onClick={() => sayItem(item)}>Hear it</button>)}
+            {demo ? <DemoTries text={item.text} level={loudness} listening={listening} say={(clear) => void listen(demoSay(item.text, clear))} /> : <MicButton on={listening} level={loudness} onClick={() => void listen()} label={listening ? "Listening" : "My turn"} />}
+            {!listening && (item.speak === null ? <p className="kid-note">Grown-up, say this one first. Tui can't say it well.</p> : <button className="btn quiet" onClick={() => sayItem(item)}><Icon name="play" /> Hear it</button>)}
             <p className="kid-note">{error ?? (phase.at === "ready" && phase.note) ?? (level <= 1 ? CUES[sound].how : "")}</p>
           </>
         )}
@@ -239,7 +251,13 @@ function Block({ sound }: { sound: Sound }) {
           </>
         )}
         {phase.at === "feedback" && (
-          <Feedback trial={phase.trial} shown={phase.shown} next={() => settle(phase.trial)} />
+          <>
+            <Feedback trial={phase.trial} shown={phase.shown} next={() => settle(phase.trial)} />
+            <div className="row compare">
+              {lastTry.current && <button className="btn quiet" onClick={() => (hush(), playRecording(lastTry.current!))}><Icon name="play" /> Me</button>}
+              {item.speak !== null && <button className="btn quiet" onClick={() => void sayItem(item)}><Icon name="play" /> Tui</button>}
+            </div>
+          </>
         )}
       </section>
     </main>
@@ -275,6 +293,21 @@ function Dots({ verdicts }: { verdicts: Verdict[] }) {
   return (
     <div className="dots" role="img" aria-label={`${decided.length} of ${BLOCK} done in this round`}>
       {Array.from({ length: BLOCK }, (_, i) => <span key={i} className={i < decided.length ? "full" : ""} />)}
+    </div>
+  );
+}
+
+/** Stands in for the microphone in the demo, so the picture and the scoring can be seen on any laptop. */
+function DemoTries({ text, listening, level, say }: { text: string; listening: boolean; level: number; say: (clear: boolean) => void }) {
+  if (listening) return <MicButton on level={level} onClick={() => {}} label="Listening" />;
+  const spelled = /^r[aeiouy]/.test(text) ? text : "row";
+  return (
+    <div className="demo-tries">
+      <div className="row">
+        <button className="btn big alt" onClick={() => say(false)}><Icon name="play" /> “{spelled.replace(/^r/, "w")}”</button>
+        <button className="btn big" onClick={() => say(true)}><Icon name="play" /> “{spelled}”</button>
+      </div>
+      <p className="muted">Computer voice, real scoring. <button className="link" onClick={() => go("warmup")}>Use my own voice</button></p>
     </div>
   );
 }

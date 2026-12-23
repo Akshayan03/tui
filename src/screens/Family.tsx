@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { getSummary } from "../logic/client";
+import { byDay } from "../logic/chain";
+import { getSummary, useAiReady } from "../logic/client";
 import { deleteAllClips } from "../logic/clips";
 import type { TextReply } from "../logic/api";
 import { CUES } from "../logic/content";
@@ -8,9 +9,16 @@ import { SCENARIOS } from "../logic/scenarios";
 import { deleteEverything, isSample, update, useApp } from "../logic/store";
 import { builtInSummary, weeklyStats } from "../logic/summaries";
 import { ladderFor, NEEDS } from "../logic/needs";
-import { firstStep } from "../logic/sounds";
-import { LEVEL_NAMES, SOUND_LABEL } from "../logic/types";
+import { guessScore, makeReport, newCode, reportLink } from "../logic/share";
+import { week } from "../logic/tree";
+import { SOUND_LABEL } from "../logic/types";
+import { ComfortPicker } from "../ui/ComfortPicker";
+import { Icon } from "../ui/Icon";
+import { Journey } from "../ui/Journey";
 import { PlanView } from "../ui/PlanView";
+import { ShareBox } from "../ui/ShareBox";
+import { Trend } from "../ui/Trend";
+import { Week } from "../ui/Week";
 import { Privacy } from "./Privacy";
 import { AiChoices, Back, go, NeedPicker, SoundPicker, Toggle, WrittenBy } from "../ui/bits";
 
@@ -23,6 +31,12 @@ export function Family() {
   const [writing, setWriting] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [reading, setReading] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const aiReady = useAiReady();
+  const now = Date.now();
+  /** The same code every time, so a therapist sees one child and not a new one each week. */
+  const code = app.homework?.id ?? app.shareId;
+  const link = useMemo(() => (sharing ? reportLink(makeReport(app, code, Date.now()), location.origin) : ""), [sharing, app, code]);
   const shown = summary ?? { text: builtInSummary(stats), source: "built-in" as const };
 
   if (reading) return <Privacy back={() => setReading(false)} />;
@@ -31,15 +45,22 @@ export function Family() {
       <Back />
       <h1>{child.nickname}'s week {isSample(app) && <span className="tag">Sample data</span>}</h1>
       <section className="summary">
+        <Week days={week(app, now)} goal={app.homework?.days ?? 3} />
         <p>{shown.text}</p>
         <div className="row">
+          <button className="btn" aria-expanded={sharing} onClick={() => { if (!code) update(() => ({ shareId: newCode() })); setSharing(!sharing); }}><Icon name="share" /> Share with therapist</button>
           <WrittenBy source={shown.source} />
-          {permissions.aiWriting && (
+          {permissions.aiWriting && aiReady && (
             <button className="btn quiet" disabled={writing} onClick={async () => { setWriting(true); setSummary(await getSummary(stats)); setWriting(false); }}>
               {writing ? "Writing…" : "Write it with AI"}
             </button>
           )}
         </div>
+        {sharing && (
+          <ShareBox link={link} title="This week's report">
+            <p>Your therapist scans this or opens the link. It holds practice numbers only: no name, no age, no recordings, nothing said in Talk Time. It travels inside the link, not through us, so send it only to them.</p>
+          </ShareBox>
+        )}
       </section>
 
       <div className="columns">
@@ -49,13 +70,14 @@ export function Family() {
           {child.sounds.map((s) => {
             const x = stats.sounds.find((y) => y.sound === s)!;
             return (
-              <article key={s} className="sound-row">
-                <span className={SOUND_LABEL[s].length > 3 ? "letter wide" : "letter"}>{SOUND_LABEL[s]}</span>
-                <div>
-                  <strong>{readiness(s, child.age) === "wait" && !child.hasTherapist ? `Waiting until ${EXPECTED_BY[s]}` : `${app.levels[s] ? LEVEL_NAMES[app.levels[s]] : firstStep(s)} level`}</strong>
-                  <p className="muted">{x.percent === null ? "Not enough tries at this level yet to say." : `${x.percent}% on target from ${x.decided} tries this week.`}</p>
-                  <p>{CUES[s].how}</p>
-                </div>
+              <article key={s} className="stack sound-card">
+                <Journey sound={s} level={app.levels[s]} percent={x.percent} decided={x.decided} guess={guessScore(app.guesses, s, now)}
+                  waiting={readiness(s, child.age) === "wait" && !child.hasTherapist ? EXPECTED_BY[s] : null} />
+                <p><strong>How it's made:</strong> {CUES[s].how}</p>
+                <details>
+                  <summary>Day by day</summary>
+                  <Trend points={byDay(app.trials.filter((t) => t.sound === s))} title={`${SOUND_LABEL[s]} on target, by practice day`} />
+                </details>
               </article>
             );
           })}
@@ -86,7 +108,7 @@ export function Family() {
           {!child.needs.includes("stutter") && (
             <p>Answer what your child said first. Then, if a sound was clear, tell them you noticed. Leave the unclear ones alone in real talk.</p>
           )}
-          <p>Two or three short days beat one long one. Tui stops after 15 minutes on purpose, and nothing is lost by missing a day.</p>
+          <p>A few short days beat one long one. Tui stops after 15 minutes on purpose, and nothing is lost by missing a day.</p>
           {app.talks.length > 0 && (
             <>
               <h3>Talk Time</h3>
@@ -109,6 +131,11 @@ export function Family() {
           </details>
         ) : <p>No speech check yet.</p>}
         <button className="btn quiet" onClick={() => go("check")}>{app.checks.length ? "Do the check again" : "Do the speech check"}</button>
+      </section>
+
+      <section>
+        <h2>Comfort</h2>
+        <div className="stack"><ComfortPicker /></div>
       </section>
 
       <section>

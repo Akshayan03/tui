@@ -1,18 +1,24 @@
 import { useMemo, useState } from "react";
-import type { TextReply } from "../logic/api";
+import type { Stats, TextReply } from "../logic/api";
+import { addCase, fileReport, removeCase, rowFor, suggestNext, updateCase, useCases, type Case as ChildCase } from "../logic/caseload";
 import { agreement, byDay } from "../logic/chain";
-import { getNote, getPack } from "../logic/client";
+import { getNote, getPack, useAiReady } from "../logic/client";
 import { playClip } from "../logic/clips";
 import { agreement as checkAgreement, PATTERNS, patternOf, type CheckResult } from "../logic/check";
 import { CONTENT } from "../logic/content";
-import { SAMPLE_CASES, type CaseRow } from "../logic/sample";
+import type { CaseRow } from "../logic/sample";
+import { applyHomework, findReport, guessScore, homeworkLink, makeReport, newCode, pointsFrom, statsFrom } from "../logic/share";
 import { isSample, newId, update, updateTrial, useApp } from "../logic/store";
 import { weeklyStats } from "../logic/summaries";
 import { triage } from "../logic/triage";
-import { LEVEL_NAMES, LEVELS, SOUND_LABEL, SOUNDS, type AppState, type Level, type Sound } from "../logic/types";
-import { Back, WrittenBy } from "../ui/bits";
+import { LEVEL_NAMES, LEVELS, SOUND_LABEL, SOUNDS, isScored, type AppState, type Level, type NoteRecord, type Sound } from "../logic/types";
+import { Back, go, WrittenBy } from "../ui/bits";
+import { HomeworkView, PrintSheet } from "../ui/HomeworkView";
+import { Icon } from "../ui/Icon";
 import { PlanView } from "../ui/PlanView";
+import { ShareBox } from "../ui/ShareBox";
 import { Trend } from "../ui/Trend";
+import { HomeworkEditor } from "./HomeworkEditor";
 
 function thisChild(app: AppState, now: number): CaseRow {
   const last = app.trials.at(-1)?.t;
@@ -22,35 +28,142 @@ function thisChild(app: AppState, now: number): CaseRow {
   };
 }
 
-export function Therapist() {
+export function Therapist({ open }: { open?: string }) {
   const app = useApp();
-  const [open, setOpen] = useState(false);
-  if (open) return <Case back={() => setOpen(false)} />;
+  const cases = useCases();
+  const [adding, setAdding] = useState<"child" | "report" | null>(null);
+  if (open === "this" && app.child) return <Case back={() => go("therapist")} />;
+  const one = cases.find((c) => c.id === open);
+  if (one) return <RemoteCase key={one.id} c={one} />;
+  const now = Date.now();
   const concern = app.talks.some((t) => t.concern);
-  const rows = [thisChild(app, Date.now()), ...SAMPLE_CASES]
-    .map((c) => ({ c, t: triage(c, !c.sample && concern) }))
+  const rows = [...(app.child ? [thisChild(app, now)] : []), ...cases.map((c) => rowFor(c, now))]
+    .map((c) => ({ c, t: triage(c, c.id === "this" && concern) }))
     .sort((a, b) => a.t.rank - b.t.rank);
   return (
     <main className="adult wide">
-      <Back />
-      <h1>Caseload</h1>
-      <p className="muted">Children who need a decision come first. Rows marked Sample are invented, to show the order at work.</p>
-      <div className="scroll">
-        <table className="cases">
-          <thead><tr><th>Child</th><th>Next step</th><th>Working on</th><th>This week</th><th>On target</th></tr></thead>
-          <tbody>
-            {rows.map(({ c, t }) => (
-              <tr key={c.id}>
-                <td>{c.sample ? <strong>{c.name}</strong> : <button className="link strong" onClick={() => setOpen(true)}>{c.name}</button>}<small>{c.age} years{(c.sample || isSample(app)) && ", Sample"}</small></td>
-                <td><span className={`status s${t.rank}`}>{t.label}</span><small>{t.why}</small></td>
-                <td>{c.stats.sounds.map((s) => `${SOUND_LABEL[s.sound]}, ${s.level.toLowerCase()}`).join("; ") || "Talk Time"}</td>
-                <td>{c.stats.days} {c.stats.days === 1 ? "day" : "days"}, {c.stats.minutes} min</td>
-                <td>{c.stats.sounds.map((s) => (s.percent === null ? "Too few tries" : `${s.percent}%`)).join("; ")}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <Back label={app.child ? "Home" : "Start"} />
+      <div className="row spread">
+        <h1>Caseload</h1>
+        <div className="row">
+          <button className="btn quiet" aria-expanded={adding === "report"} onClick={() => setAdding(adding === "report" ? null : "report")}><Icon name="clipboard" /> Add a report</button>
+          <button className="btn" aria-expanded={adding === "child"} onClick={() => setAdding(adding === "child" ? null : "child")}><Icon name="plus" /> Add a child</button>
+        </div>
       </div>
+      {adding === "child" && <AddChild />}
+      {adding === "report" && <AddReport />}
+      {rows.length === 0 ? (
+        <section className="empty">
+          <h2>Send your first homework</h2>
+          <p>Add a child by initials, pick their sounds, and show the family a code to scan. No accounts, and nothing about the child leaves this device except in the link you hand over.</p>
+        </section>
+      ) : (
+        <>
+          <p className="muted">Whoever needs a decision comes first.</p>
+          <div className="scroll">
+            <table className="cases">
+              <thead><tr><th>Child</th><th>Next step</th><th>Working on</th><th>This week</th><th>On target</th></tr></thead>
+              <tbody>
+                {rows.map(({ c, t }) => (
+                  <tr key={c.id} onClick={() => go(`therapist/${c.id}`)}>
+                    <td><button className="link strong" onClick={(e) => (e.stopPropagation(), go(`therapist/${c.id}`))}>{c.name}</button><small>{c.age} years{(c.sample || (c.id === "this" && isSample(app))) && ", invented"}</small></td>
+                    <td><span className={`status s${t.rank}`}>{t.label}</span><small>{t.why}</small></td>
+                    <td>{c.stats.sounds.map((s) => `${SOUND_LABEL[s.sound]}, ${s.level.toLowerCase()}`).join("; ") || "Talk Time"}</td>
+                    <td>{c.stats.days} {c.stats.days === 1 ? "day" : "days"}, {c.stats.minutes} min</td>
+                    <td>{c.stats.sounds.map((s) => (s.percent === null ? "Too few tries" : `${s.percent}%`)).join("; ")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </main>
+  );
+}
+
+function AddChild() {
+  const [label, setLabel] = useState("");
+  const [age, setAge] = useState(7);
+  return (
+    <form className="row add-row" onSubmit={(e) => {
+      e.preventDefault();
+      const id = newCode();
+      addCase({ id, label: label.trim(), age, addedAt: Date.now(), homework: null, reports: [] });
+      go(`therapist/${id}`);
+    }}>
+      <label className="field grow">Initials<input required autoFocus maxLength={12} value={label} onChange={(e) => setLabel(e.target.value)} autoComplete="off" /></label>
+      <label className="field">Age<select value={age} onChange={(e) => setAge(Number(e.target.value))}>{Array.from({ length: 16 }, (_, i) => i + 3).map((a) => <option key={a}>{a}</option>)}</select></label>
+      <button className="btn">Add</button>
+    </form>
+  );
+}
+
+function AddReport() {
+  const [text, setText] = useState("");
+  const [bad, setBad] = useState(false);
+  return (
+    <form className="stack add-row" onSubmit={(e) => {
+      e.preventDefault();
+      const r = findReport(text);
+      if (!r) return setBad(true);
+      go(fileReport(r) ? `therapist/${r.id}` : `report=${text.match(/#?report=([\w-]+)/)![1]}`);
+    }}>
+      <label className="field">Paste the family's link<input required autoFocus value={text} onChange={(e) => (setText(e.target.value), setBad(false))} autoComplete="off" /><small className="muted">Or scan their code with this device's camera app.</small></label>
+      {bad && <p className="error" role="alert">There is no complete report in that. Ask them to copy the link again.</p>}
+      <button className="btn">Open</button>
+    </form>
+  );
+}
+
+/** A child who practices on their own family's device. Everything here came in a link the family chose to send. */
+function RemoteCase({ c }: { c: ChildCase }) {
+  const last = c.reports.at(-1);
+  const [editing, setEditing] = useState(!c.homework);
+  const [asking, setAsking] = useState(false);
+  const stats = last && statsFrom(last, c.age, LEVEL_NAMES);
+  return (
+    <main className="adult wide">
+      <button className="back" onClick={() => go("therapist")}><Icon name="back" /> Caseload</button>
+      <div className="row spread">
+        <h1>{c.label}, {c.age} {c.sample && <span className="tag">Invented</span>}</h1>
+        {asking ? (
+          <div className="row"><button className="btn danger" onClick={() => (removeCase(c.id), go("therapist"))}>Remove {c.label}</button><button className="btn quiet" onClick={() => setAsking(false)}>Keep</button></div>
+        ) : <button className="icon-btn" aria-label={`Remove ${c.label} from this device`} onClick={() => setAsking(true)}><Icon name="trash" /></button>}
+      </div>
+      <div className="columns">
+        <section>
+          <h2>Homework</h2>
+          {editing || !c.homework ? (
+            <HomeworkEditor id={c.id} age={c.age} last={c.homework} suggested={suggestNext(c)} label="Make the link"
+              done={(homework) => (updateCase(c.id, { homework }), setEditing(false))} />
+          ) : (
+            <>
+              <ShareBox link={homeworkLink(c.homework, location.origin)} title="Show this to the family" print>
+                <p>They scan it once. No account, no download.</p>
+              </ShareBox>
+              <HomeworkView h={c.homework} />
+              <button className="btn quiet" onClick={() => setEditing(true)}>Set new homework</button>
+              <PrintSheet h={c.homework} name={c.label} />
+            </>
+          )}
+        </section>
+        <section>
+          <h2>Practice at home</h2>
+          {last && stats ? (
+            <>
+              <p>{last.days} {last.days === 1 ? "day" : "days"}, {last.minutes} minutes in the week to {new Date(last.t).toLocaleDateString()}. {last.talks > 0 && `${last.talks} Talk Time ${last.talks === 1 ? "scene" : "scenes"}.`}</p>
+              {last.sounds.map((x) => (
+                <div key={x.s} className="stack">
+                  <Trend points={pointsFrom(x.pts)} title={`${SOUND_LABEL[x.s]} on target, by practice day`} />
+                  <p className="muted">{x.w} tries this week.{x.g[1] > 0 && ` Guess Game: a listener who didn't know the word heard it right ${x.g[0]} of ${x.g[1]} times.`} {isScored(x.s) ? "Scored by the app, with a grown-up deciding the unclear ones." : "Judged by a grown-up at home."}</p>
+                </div>
+              ))}
+            </>
+          ) : <p>Nothing yet. The family taps <strong>Share with therapist</strong> on their Family page and sends you the link.</p>}
+        </section>
+      </div>
+      {stats && <Note stats={stats} notes={c.notes ?? []} save={(n) => updateCase(c.id, { notes: [...(c.notes ?? []), n] })} />}
     </main>
   );
 }
@@ -61,10 +174,13 @@ function Case({ back }: { back: () => void }) {
   const [sound, setSound] = useState<Sound>(child.sounds[0] ?? "r");
   const mine = useMemo(() => app.trials.filter((t) => t.sound === sound), [app.trials, sound]);
   const agree = agreement(app.trials);
+  const guess = guessScore(app.guesses, sound, Date.now());
+  const aiReady = useAiReady();
+  const [assigning, setAssigning] = useState(false);
   const concerns = app.talks.filter((t) => t.concern);
   return (
     <main className="adult wide">
-      <button className="back" onClick={back}><span aria-hidden="true">←</span> Caseload</button>
+      <button className="back" onClick={back}><Icon name="back" /> Caseload</button>
       <h1>{child.nickname}, {child.age}</h1>
       {concerns.map((t) => (
         <section key={t.id} className="notice">
@@ -75,6 +191,19 @@ function Case({ back }: { back: () => void }) {
         </section>
       ))}
 
+      <section>
+        <h2>Homework</h2>
+        {assigning ? (
+          <HomeworkEditor id={app.homework?.id} age={child.age} last={app.homework} label="Start this homework"
+            suggested={suggestNext({ id: "this", label: child.nickname, age: child.age, addedAt: 0, homework: app.homework, reports: child.sounds.length ? [makeReport(app, "thischild", Date.now())] : [] })}
+            done={(h) => (update((x) => applyHomework(x, h)), setAssigning(false))} />
+        ) : (
+          <>
+            {app.homework ? <HomeworkView h={app.homework} /> : <p>None set. {child.nickname} is practicing from the plan.</p>}
+            <button className="btn" onClick={() => setAssigning(true)}>Set new homework</button>
+          </>
+        )}
+      </section>
       {app.checks.length > 0 && <SpeechCheck result={app.checks.at(-1)!} earlier={app.checks.at(-2)} />}
       <div className="tabs" role="tablist">
         {(child.sounds.length ? child.sounds : SOUNDS).map((s) => <button key={s} role="tab" aria-selected={s === sound} onClick={() => setSound(s)}>{SOUND_LABEL[s]}</button>)}
@@ -86,16 +215,17 @@ function Case({ back }: { back: () => void }) {
             <select value={app.levels[sound]} onChange={(e) => update((s) => ({ levels: { ...s.levels, [sound]: Number(e.target.value) as Level } }))}>
               {LEVELS.map((l) => <option key={l} value={l}>{LEVEL_NAMES[l]}</option>)}
             </select>
-            <small className="muted">Your choice applies from the next try. After that it moves with practice.</small>
+            <small className="muted">Your choice applies from the next try. After that it moves with practice, unless the homework holds it.</small>
           </label>
+          {guess[1] > 0 && <p className="muted">Guess Game: a listener who didn't know the word heard it right {guess[0]} of {guess[1]} times in four weeks.</p>}
         </section>
         <Review trials={mine} agree={agree} />
       </div>
       <div className="columns">
-        <Pack sound={sound} />
+        {aiReady && <Pack sound={sound} />}
         <Message />
       </div>
-      <Note />
+      <Note stats={weeklyStats(app, Date.now())} notes={app.notes} save={(n) => update((x) => ({ notes: [...x.notes, n] }))} />
     </main>
   );
 }
@@ -219,11 +349,10 @@ function Message() {
   );
 }
 
-function Note() {
-  const app = useApp();
+function Note({ stats, notes, save }: { stats: Stats; notes: NoteRecord[]; save: (n: NoteRecord) => void }) {
   const [draft, setDraft] = useState<TextReply | null>(null);
   const [writing, setWriting] = useState(false);
-  const approved = app.notes.filter((n) => n.approved);
+  const approved = notes.filter((n) => n.approved);
   return (
     <section>
       <h2>Home practice note</h2>
@@ -234,12 +363,12 @@ function Note() {
           <label className="field"><span className="sr">Note</span><textarea rows={12} value={draft.text} onChange={(e) => setDraft({ ...draft, text: e.target.value })} /></label>
           {draft.text.includes("[Clinician") && <p className="error">Fill in or remove the bracketed parts before approving.</p>}
           <div className="row">
-            <button className="btn" disabled={draft.text.includes("[Clinician")} onClick={() => (update((s) => ({ notes: [...s.notes, { id: newId(), t: Date.now(), text: draft.text, approved: true }] })), setDraft(null))}>Approve and save</button>
+            <button className="btn" disabled={draft.text.includes("[Clinician")} onClick={() => (save({ id: newId(), t: Date.now(), text: draft.text, approved: true }), setDraft(null))}>Approve and save</button>
             <button className="btn quiet" onClick={() => setDraft(null)}>Discard</button>
           </div>
         </div>
       ) : (
-        <button className="btn" disabled={writing} onClick={async () => { setWriting(true); setDraft(await getNote(weeklyStats(app, Date.now()))); setWriting(false); }}>{writing ? "Writing…" : "Draft a note"}</button>
+        <button className="btn" disabled={writing} onClick={async () => { setWriting(true); setDraft(await getNote(stats)); setWriting(false); }}>{writing ? "Writing…" : "Draft a note"}</button>
       )}
       {approved.map((n) => <details key={n.id}><summary>Approved {new Date(n.t).toLocaleDateString()}</summary><pre>{n.text}</pre></details>)}
     </section>

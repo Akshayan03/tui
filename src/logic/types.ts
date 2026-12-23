@@ -1,6 +1,7 @@
 import type { CheckResult } from "./check";
 import type { Verdict, VoiceProfile } from "../engine/score";
 import type { Need } from "./needs";
+import type { Homework } from "./share";
 import type { Sound } from "./sounds";
 
 export { SOUND_LABEL, SOUNDS, type Sound } from "./sounds";
@@ -88,6 +89,15 @@ export interface NoteRecord {
   approved: boolean;
 }
 
+/** One Guess Game: how often a listener who didn't know the word heard the right one. */
+export interface GuessRound {
+  id: string;
+  t: number;
+  sound: Sound;
+  right: number;
+  total: number;
+}
+
 export interface AppState {
   version: 1;
   child: Child | null;
@@ -99,11 +109,18 @@ export interface AppState {
   ladder: LadderStep[];
   /** Words a family or therapist added for saying together. */
   myWords: string[];
-  packs: { sound: Sound; level: Level; items: Item[] }[];
+  /** `homework` marks words that came with an assignment, so the next one replaces them. */
+  packs: { sound: Sound; level: Level; items: Item[]; homework?: true }[];
   notes: NoteRecord[];
   therapistMessage: string;
   /** First speech checks, oldest first. */
   checks: CheckResult[];
   /** A therapist already chose the sounds, so the check was skipped. */
   skippedCheck: boolean;
+  /** What a therapist assigned, from a link the family opened. */
+  homework: Homework | null;
+  /** This family's own report code, made the first time they share without homework. */
+  shareId: string;
+  guesses: GuessRound[];
+  tree: { flowers: number; day: string; today: number };
 }

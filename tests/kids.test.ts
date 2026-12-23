@@ -4,7 +4,7 @@ import type { Stats } from "../src/logic/api";
 const box = new Map<string, string>();
 vi.stubGlobal("localStorage", { getItem: (k: string) => box.get(k) ?? null, setItem: (k: string, v: string) => void box.set(k, v), removeItem: (k: string) => void box.delete(k) });
 
-const { getNote, getPack, getPlanText, getSummary, nextLine } = await import("../src/logic/client");
+const { getNote, getPack, getPlanText, getSummary, nextLine, setAiReady } = await import("../src/logic/client");
 const { sayable } = await import("../src/audio/voice");
 const { withoutDetails } = await import("../src/logic/redact");
 const { concernIn, introFor, SAFE_REPLY, SCENARIOS, unfit } = await import("../src/logic/scenarios");
@@ -32,6 +32,7 @@ describe("what leaves the device", () => {
   beforeEach(() => {
     fetched.mockClear();
     vi.stubGlobal("fetch", fetched);
+    setAiReady(true);
     update(() => ({ child, permissions: { consentAt: 1, keepClips: false, aiTalk: true, aiWriting: false } }));
   });
 
@@ -40,6 +41,14 @@ describe("what leaves the device", () => {
     expect(fetched).toHaveBeenCalledOnce();
     expect(fetched.mock.calls[0][1].body).toContain("[name] wants chocolate");
     expect(fetched.mock.calls[0][1].body).not.toContain("Biscuit");
+  });
+  it("sends nothing at all when the server has no AI, even if a parent said yes", async () => {
+    setAiReady(false);
+    update(() => ({ permissions: { consentAt: 1, keepClips: false, aiTalk: true, aiWriting: true } }));
+    expect((await nextLine(req("chocolate"))).source).toBe("built-in");
+    expect((await getSummary(stats)).source).toBe("built-in");
+    await expect(getPack({ sound: "r", level: 2, interests: "frogs", age: 7 })).rejects.toThrow(/no AI/);
+    expect(fetched).not.toHaveBeenCalled();
   });
   it("never sends a worrying message anywhere", async () => {
     const out = await nextLine(req("my uncle hurts me"));
@@ -87,7 +96,7 @@ describe("keeping data", () => {
   it("drops results past the limit but keeps the check behind the current plan", () => {
     const now = 2 * KEEP_DAYS * DAY;
     const old = now - (KEEP_DAYS + 1) * DAY;
-    const s = { ...getState(), trials: [{ t: old }, { t: now }], talks: [{ t: old, concern: "x" }], notes: [{ t: old }], checks: [{ t: old - 1 }, { t: old }] } as any;
-    expect(prune(s, now)).toEqual({ trials: [{ t: now }], talks: [], notes: [], checks: [{ t: old }] });
+    const s = { ...getState(), trials: [{ t: old }, { t: now }], talks: [{ t: old, concern: "x" }], notes: [{ t: old }], guesses: [{ t: old }, { t: now }], checks: [{ t: old - 1 }, { t: old }] } as any;
+    expect(prune(s, now)).toEqual({ trials: [{ t: now }], talks: [], notes: [], guesses: [{ t: now }], checks: [{ t: old }] });
   });
 });

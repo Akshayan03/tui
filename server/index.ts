@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import type { z } from "zod";
 import { PackRequest, PlanRequest, Stats, TalkRequest } from "../src/logic/api";
-import { parentSummary, planText, practicePack, report, sessionNote, talk } from "./ai";
+import { aiStatus, parentSummary, planText, practicePack, report, sessionNote, talk } from "./ai";
 
 const app = express();
 app.disable("x-powered-by");
@@ -45,6 +45,9 @@ function route<T>(path: string, schema: z.ZodType<T>, handler: (body: T) => Prom
   });
 }
 
+/** The app asks once, so it never offers AI that isn't there or sends a child's words for nothing. */
+app.get("/api/status", (_req, res) => void res.json(aiStatus()));
+
 route("/api/pack", PackRequest, practicePack);
 route("/api/talk", TalkRequest, talk);
 route("/api/plan", PlanRequest, planText);
@@ -55,10 +58,11 @@ route("/api/note", Stats, sessionNote);
 const dev = process.argv.includes("--dev");
 const dist = resolve(import.meta.dirname, "../dist");
 if (!dev && existsSync(dist)) {
+  app.use("/assets", express.static(resolve(dist, "assets"), { immutable: true, maxAge: "1y" }));
   app.use(express.static(dist));
   app.use((_req, res) => res.sendFile(resolve(dist, "index.html")));
 }
 
 const port = dev ? 8787 : Number(process.env.PORT ?? 8787);
 const host = process.env.HOST ?? "127.0.0.1";
-app.listen(port, host, () => console.log(`Tui server on http://${host}:${port}`));
+app.listen(port, host, () => console.log(`Tui server on http://${host}:${port} (AI: ${aiStatus().ai ? process.env.TUI_AI : "off"})`));

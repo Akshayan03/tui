@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Mic, MicError, type Recording } from "../audio/recorder";
+import { RATE } from "../engine/synth";
 
 const HELP: Record<MicError["reason"], string> = {
   denied: "Tui can't use the microphone. Ask a grown-up to allow it in the browser's site settings, then try again.",
@@ -7,7 +8,8 @@ const HELP: Record<MicError["reason"], string> = {
   unsupported: "This browser can't record sound. Try a recent Safari, Chrome or Edge.",
 };
 
-export function useMic() {
+/** `demo` swaps the microphone for the demo's computer voice. Everything after it is the same code. */
+export function useMic(demo = false) {
   const mic = useRef<Mic | null>(null);
   const [ready, setReady] = useState<Mic | null>(null);
   const [level, setLevel] = useState(0);
@@ -25,14 +27,14 @@ export function useMic() {
     };
   }, []);
 
-  /** Records one try, or resolves null if it was stopped or the microphone is unavailable. */
-  const record = useCallback(async (options: { maxSeconds: number; pause: number }): Promise<Recording | null> => {
+  /** Records one try, or resolves null if nothing was said or the microphone is unavailable. */
+  const record = useCallback(async ({ onStart, ...options }: { maxSeconds: number; pause: number; onStart?: (mic: Mic) => void }): Promise<Recording | null> => {
     setError(null);
     abort.current?.abort();
     const control = (abort.current = new AbortController());
     try {
       if (!mic.current) {
-        const opened = await Mic.open();
+        const opened = demo ? Mic.pretend(RATE) : await Mic.open();
         if (!alive.current) {
           opened.close();
           return null;
@@ -40,7 +42,9 @@ export function useMic() {
         mic.current = opened;
         setReady(opened);
       }
-      return await mic.current.record({ ...options, onLevel: setLevel, signal: control.signal });
+      const recording = mic.current.record({ ...options, onLevel: setLevel, signal: control.signal });
+      onStart?.(mic.current);
+      return await recording;
     } catch (e) {
       if (e instanceof MicError) setError(HELP[e.reason]);
       else if (!(e instanceof DOMException && e.name === "AbortError")) setError("Recording stopped unexpectedly. Try again.");
@@ -48,7 +52,8 @@ export function useMic() {
     } finally {
       setLevel(0);
     }
-  }, []);
+  }, [demo]);
 
-  return { record, stop: useCallback(() => abort.current?.abort(), []), mic: ready, level, error };
+  /** Ends the recording and keeps it, or drops it if nothing was said yet. */
+  return { record, stop: useCallback(() => mic.current?.finish(), []), mic: ready, level, error };
 }

@@ -1,41 +1,23 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import type { PackReply, PackRequest, PlanReply, PlanRequest, Stats, TalkReply, TalkRequest, TextReply } from "../src/logic/api";
 import { hasOneTarget } from "../src/logic/content";
 import { concernIn, SAFE_REPLY, SCENARIOS, scriptedReply, unfit } from "../src/logic/scenarios";
 import { INFO } from "../src/logic/sounds";
 import { builtInNote, builtInSummary } from "../src/logic/summaries";
+import { pickWriter, type Effort } from "./writers";
 
-const MODEL = "claude-opus-5-6";
-// Zero-argument client: uses ANTHROPIC_API_KEY or an `ant auth login` profile.
-const client = new Anthropic({ timeout: 45_000, maxRetries: 1 });
+const writer = await pickWriter();
+/** What the app asks before it offers any AI. */
+export const aiStatus = () => ({ ai: writer !== null });
 
-type Effort = "low" | "medium";
+class Off extends Error {}
 
-async function ask<T>(schema: z.ZodType<T>, system: string, prompt: string, effort: Effort): Promise<T> {
-  const response = await client.beta.messages.parse({
-    model: MODEL,
-    max_tokens: 8000,
-    // If a safety classifier declines, the API retries on Anthropic's recommended fallback model.
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    system,
-    messages: [{ role: "user", content: prompt }],
-    output_config: { effort, format: betaZodOutputFormat(schema) },
-  });
-  if (response.stop_reason !== "end_turn" || !response.parsed_output) throw new Error(`no usable output: ${response.stop_reason}`);
-  return response.parsed_output;
-}
+const ask = <T>(schema: z.ZodType<T>, system: string, prompt: string, effort: Effort): Promise<T> =>
+  writer ? writer.ask(schema, system, prompt, effort) : Promise.reject(new Off());
 
 function report(where: string, error: unknown) {
   // Status only. Request bodies may contain a child's words and must never reach a log.
-  const detail =
-    error instanceof Anthropic.AuthenticationError ? "not signed in"
-    : error instanceof Anthropic.RateLimitError ? "rate limited"
-    : error instanceof Anthropic.APIError ? `API error ${error.status ?? "connection"}`
-    : error instanceof Error ? error.name : "unknown";
-  console.warn(`[ai] ${where}: using built-in version (${detail})`);
+  if (!(error instanceof Off)) console.warn(`[ai] ${where}: using built-in version (${writer?.explain(error) ?? "unknown"})`);
 }
 
 export async function practicePack(req: PackRequest): Promise<PackReply> {

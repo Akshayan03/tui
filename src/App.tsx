@@ -1,20 +1,27 @@
-import { Component, useEffect, useState, type ReactNode } from "react";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
+import { askAiStatus } from "./logic/client";
 import { expireClips } from "./logic/clips";
 import { prune, update, useApp } from "./logic/store";
+import type { AppState } from "./logic/types";
 import { Check } from "./screens/Check";
 import { Family } from "./screens/Family";
+import { Guess } from "./screens/Guess";
 import { Home } from "./screens/Home";
+import { HomeworkIn, ReportIn } from "./screens/Incoming";
 import { MyTalk } from "./screens/MyTalk";
 import { Practice } from "./screens/Practice";
 import { Privacy } from "./screens/Privacy";
 import { Setup } from "./screens/Setup";
 import { Talk } from "./screens/Talk";
 import { Therapist } from "./screens/Therapist";
+import { TreePage } from "./screens/TreePage";
 import { WarmUp } from "./screens/WarmUp";
 import { go, GrownUpGate } from "./ui/bits";
+import { DemoBar, openDemo } from "./ui/DemoBar";
 import { Tui } from "./ui/Tui";
 
 const view = () => location.hash.slice(1) || "home";
+const TITLES: Record<string, string> = { practice: "Sound practice", guess: "Guess Game", talk: "Talk Time", mytalk: "My Talk", tree: "Your tree", family: "Family", therapist: "Therapist", check: "Speech check", warmup: "Warm up", privacy: "Privacy" };
 
 /** A crash should never leave a child looking at an empty page. */
 class Recover extends Component<{ children: ReactNode }, { broken: boolean }> {
@@ -43,30 +50,66 @@ function Screens() {
     const change = () => {
       const next = view();
       // Leaving the adult pages locks them again.
-      if (next !== "family" && next !== "therapist") sessionStorage.removeItem("grown-up");
+      if (!/^(family|therapist|report)/.test(next)) sessionStorage.removeItem("grown-up");
       setAt(next);
     };
     addEventListener("hashchange", change);
     return () => removeEventListener("hashchange", change);
   }, []);
   useEffect(() => {
+    void askAiStatus();
     update((s) => prune(s, Date.now()));
     void expireClips(Date.now())
       .then((gone) => gone.length && update((s) => ({ trials: s.trials.map((t) => (gone.includes(t.id) ? { ...t, hasClip: false } : t)) })))
       .catch(() => {});
   }, []);
 
-  if (at === "privacy") return <Privacy />;
+  const [page, arg] = at.split(/[/=]/, 2);
+  const started = useRef(false);
+  useEffect(() => {
+    document.title = TITLES[page] ? `${TITLES[page]} · Tui` : "Tui";
+    // A screen reader starts at the top of a new page, not on a button that is gone.
+    if (started.current && !document.activeElement?.closest("main")) {
+      const h = document.querySelector<HTMLElement>("main h1");
+      h?.setAttribute("tabindex", "-1");
+      h?.focus({ preventScroll: true });
+    }
+    started.current = true;
+  }, [page]);
+  return <><Page page={page} arg={arg} app={app} /><DemoBar at={at} /></>;
+}
+
+function OpenDemo() {
+  const [refused, setRefused] = useState(false);
+  useEffect(() => setRefused(!openDemo()), []);
+  if (!refused) return null;
+  return (
+    <main className="adult narrow">
+      <h1>A real child is set up here</h1>
+      <p>The demo would mix with their practice. Open this link in a private window instead.</p>
+      <button className="btn" onClick={() => go("home")}>Go home</button>
+    </main>
+  );
+}
+
+function Page({ page, arg, app }: { page: string; arg?: string; app: AppState }) {
+  if (page === "privacy") return <Privacy />;
+  if (page === "demo") return <OpenDemo />;
+  if (page === "homework" && arg) return <HomeworkIn code={arg} />;
+  if (page === "report" && arg) return <GrownUpGate key="r"><ReportIn code={arg} /></GrownUpGate>;
+  // A therapist's own device has no child on it.
+  if (page === "therapist") return <GrownUpGate key="t"><Therapist open={arg} /></GrownUpGate>;
   if (!app.child || !app.permissions) return <Setup />;
   // New families start with the speech check, unless a therapist has already chosen the sounds.
-  if (at === "check" || (!app.checks.length && !app.skippedCheck)) return <Check key={app.checks.length} />;
-  switch (at) {
+  if (page === "check" || (!app.checks.length && !app.skippedCheck)) return <Check key={app.checks.length} />;
+  switch (page) {
     case "warmup": return <WarmUp />;
-    case "practice": return <Practice />;
+    case "practice": return <Practice key={arg} start={arg} />;
+    case "guess": return <Guess key={arg} start={arg} />;
+    case "tree": return <TreePage />;
     case "talk": return <Talk />;
     case "mytalk": return <MyTalk />;
     case "family": return <GrownUpGate key="f"><Family /></GrownUpGate>;
-    case "therapist": return <GrownUpGate key="t"><Therapist /></GrownUpGate>;
     default: return <Home />;
   }
 }

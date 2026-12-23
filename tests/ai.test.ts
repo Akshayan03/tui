@@ -29,6 +29,7 @@ beforeAll(async () => {
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   vi.stubEnv("ANTHROPIC_BASE_URL", `http://127.0.0.1:${(server.address() as AddressInfo).port}`);
   vi.stubEnv("ANTHROPIC_API_KEY", "stand-in");
+  vi.stubEnv("TUI_AI", "anthropic");
   vi.spyOn(console, "warn").mockImplementation(() => {});
   ai = await import("../server/ai");
 });
@@ -114,5 +115,44 @@ describe("plan wording", () => {
   it("fails when it has too little to show, so the app uses its own text", async () => {
     answer.json = { overview: "We start with R.", home: ["a"] };
     await expect(ai.planText(req)).rejects.toThrow();
+  });
+});
+
+describe("choosing a writer", () => {
+  it("has no AI unless it is turned on by name, even with a key on the machine", async () => {
+    const { pickWriter } = await import("../server/writers");
+    expect(await pickWriter({ ANTHROPIC_API_KEY: "stand-in" })).toBeNull();
+    expect((await pickWriter({ TUI_AI: "anthropic", ANTHROPIC_API_KEY: "stand-in" }))?.name).toBe("anthropic");
+    await expect(pickWriter({ TUI_AI: "yes" })).rejects.toThrow(/must be/);
+    await expect(pickWriter({ TUI_AI: "claude-cli", NODE_ENV: "production" })).rejects.toThrow(/development only/);
+  });
+  it("answers everything from built-in words when it is off, and never calls out", async () => {
+    vi.stubEnv("TUI_AI", "off");
+    vi.resetModules();
+    const off = await import("../server/ai");
+    expect(off.aiStatus()).toEqual({ ai: false });
+    expect((await off.talk(talkReq("can I have a pizza"))).source).toBe("built-in");
+    expect((await off.parentSummary(stats)).source).toBe("built-in");
+    expect((await off.sessionNote(stats)).source).toBe("built-in");
+    await expect(off.practicePack({ sound: "r", level: 2, interests: "", age: 8 })).rejects.toThrow();
+    expect(sent).toHaveLength(0);
+  });
+  it("runs the developer's own claude command with no key, no tools, and the prompt out of the process list", async () => {
+    const { claudeCli } = await import("../server/writers/claude-cli");
+    const { z } = await import("zod");
+    const calls: any[] = [];
+    const reply = (stdout: string, error: Error | null = null) => ((cmd: string, args: string[], opts: any, done: any) => {
+      let typed = "";
+      setTimeout(() => (calls.push({ cmd, args, opts, typed }), done(error, stdout)), 0);
+      return { stdin: { end: (x: string) => void (typed = x) } };
+    }) as any;
+    const schema = z.object({ text: z.string() });
+    expect(await claudeCli(reply(JSON.stringify({ structured_output: { text: "Hi" } }))).ask(schema, "sys", "secret words", "low")).toEqual({ text: "Hi" });
+    expect(calls[0].opts.env).not.toHaveProperty("ANTHROPIC_API_KEY");
+    expect(calls[0].args[calls[0].args.indexOf("--tools") + 1]).toBe("");
+    expect(calls[0].args.join(" ")).not.toContain("secret words");
+    expect(calls[0].typed).toBe("secret words");
+    await expect(claudeCli(reply("nonsense")).ask(schema, "s", "p", "low")).rejects.toThrow("no usable output");
+    await expect(claudeCli(reply("", new Error("boom"))).ask(schema, "s", "p", "low")).rejects.toThrow("failed");
   });
 });

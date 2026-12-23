@@ -20,10 +20,9 @@ export class Mic {
   private length = 0;
   private listeners = new Set<() => void>();
 
-  private constructor(
-    private context: AudioContext,
-    private stream: MediaStream,
-  ) {}
+  private finishNow: (() => void) | null = null;
+
+  private constructor(readonly rate: number, private shut: () => void) {}
 
   static async open(): Promise<Mic> {
     if (!navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode) throw new MicError("unsupported");
@@ -37,7 +36,10 @@ export class Mic {
       throw new MicError(error instanceof DOMException && error.name === "NotFoundError" ? "missing" : "denied");
     }
     const context = new AudioContext();
-    const mic = new Mic(context, stream);
+    const mic = new Mic(context.sampleRate, () => {
+      stream.getTracks().forEach((t) => t.stop());
+      void context.close();
+    });
     await context.audioWorklet.addModule("/tap.js");
     await context.resume();
     const tap = new AudioWorkletNode(context, "tap", { numberOfOutputs: 1 });
@@ -47,8 +49,26 @@ export class Mic {
     return mic;
   }
 
-  get rate(): number {
-    return this.context.sampleRate;
+  /** A microphone that hears only what `say` gives it, at real speed. For the demo, so it runs the real code on any laptop. */
+  static pretend(rate: number): Mic {
+    let from = performance.now();
+    const timer = setInterval(() => {
+      const now = performance.now();
+      for (let due = Math.floor(((now - from) / 1000) * rate / 128); due > 0; due--) {
+        from += (128 / rate) * 1000;
+        const chunk = Float32Array.from({ length: 128 }, (_, i) => mic.line?.[mic.at + i] ?? Math.sin((mic.at + i) * 12.9898) * 1e-4);
+        mic.at += 128;
+        mic.push(chunk);
+      }
+    }, 16);
+    const mic = new Mic(rate, () => clearInterval(timer));
+    return mic;
+  }
+  private line: Float32Array | null = null;
+  private at = 0;
+  say(samples: Float32Array) {
+    this.line = samples;
+    this.at = 0;
   }
 
   private push(chunk: Float32Array) {
@@ -74,7 +94,7 @@ export class Mic {
 
   /**
    * Records one try. Stops after a pause once the child has spoken, or at `maxSeconds`.
-   * `pause` is generous where a child may stutter or stop to think.
+   * `finish` ends it early and keeps what was said. `pause` is generous where a child may stutter or stop to think.
    */
   record(options: { maxSeconds: number; pause: number; onLevel?: (level: number) => void; signal: AbortSignal }): Promise<Recording> {
     return new Promise((resolve, reject) => {
@@ -83,9 +103,13 @@ export class Mic {
       let lastLoud = 0;
       let floor = Infinity;
       const parts: Float32Array[] = [];
-      const finish = () => {
+      const done = () => {
         this.listeners.delete(step);
+        this.finishNow = null;
         options.signal.removeEventListener("abort", stop);
+      };
+      const finish = () => {
+        done();
         const samples = new Float32Array(parts.reduce((n, p) => n + p.length, 0));
         let at = 0;
         for (const p of parts) {
@@ -95,7 +119,7 @@ export class Mic {
         resolve({ samples, rate: this.rate });
       };
       const stop = () => {
-        this.listeners.delete(step);
+        done();
         reject(new DOMException("Stopped", "AbortError"));
       };
       let window = 0;
@@ -118,11 +142,16 @@ export class Mic {
       };
       options.signal.addEventListener("abort", stop);
       this.listeners.add(step);
+      // Tapping the button before saying anything means "never mind". After that it means "I'm done".
+      this.finishNow = () => (heard >= 3 ? finish() : stop());
     });
   }
 
+  finish() {
+    this.finishNow?.();
+  }
+
   close() {
-    this.stream.getTracks().forEach((t) => t.stop());
-    void this.context.close();
+    this.shut();
   }
 }

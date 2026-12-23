@@ -103,7 +103,11 @@ export function byDay(trials: Trial[]): DayPoint[] {
   }
   return [...days]
     .sort((a, b) => a[0] - b[0])
-    .map(([day, ts]) => ({ day, level: usualLevel(ts), ...accuracy(ts) }))
+    .map(([day, ts]) => {
+      // Tries at another level that day would make a step up look like a bad day.
+      const level = usualLevel(ts);
+      return { day, level, ...accuracy(ts.filter((t) => t.level === level)) };
+    })
     .filter((d) => d.percent !== null)
     .map(({ day, percent, decided, level }) => ({ day, percent: percent!, decided, level }));
 }

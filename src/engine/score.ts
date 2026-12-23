@@ -9,6 +9,8 @@ export interface VoiceProfile {
   shCentroid: number | null;
   /** Recording rate used, so we notice when the microphone changes. */
   sampleRate: number;
+  /** Set only by the demo's computer voice, so a real child is never scored against it. */
+  demo?: true;
 }
 
 export type Verdict = "yes" | "close" | "not-yet";

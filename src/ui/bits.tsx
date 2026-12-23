@@ -1,7 +1,10 @@
 import { useState, type ReactNode } from "react";
 import { NEED_IDS, NEEDS, type Need } from "../logic/needs";
 import { INFO, SOUND_GROUPS, type Sound } from "../logic/sounds";
+import { useAiReady } from "../logic/client";
+import { getState, isSample } from "../logic/store";
 import type { Permissions } from "../logic/types";
+import { Icon } from "./Icon";
 
 export const go = (view: string) => {
   location.hash = view;
@@ -11,7 +14,7 @@ export const go = (view: string) => {
 export function Back({ to = "home", label = "Home" }: { to?: string; label?: string }) {
   return (
     <button className="back" onClick={() => go(to)}>
-      <span aria-hidden="true">←</span> {label}
+      <Icon name="back" /> {label}
     </button>
   );
 }
@@ -19,7 +22,7 @@ export function Back({ to = "home", label = "Home" }: { to?: string; label?: str
 /** Keeps young children out of adult areas, as app stores expect. It is not a security control. */
 export function GrownUpGate({ children }: { children: ReactNode }) {
   const [[a, b]] = useState(() => [6 + Math.floor(Math.random() * 4), 3 + Math.floor(Math.random() * 6)]);
-  const [open, setOpen] = useState(() => sessionStorage.getItem("grown-up") === "1");
+  const [open, setOpen] = useState(() => sessionStorage.getItem("grown-up") === "1" || isSample(getState()));
   const [answer, setAnswer] = useState("");
   const [wrong, setWrong] = useState(false);
   if (open) return children;
@@ -68,6 +71,7 @@ export type AiUse = Pick<Permissions, "aiTalk" | "aiWriting">;
 
 /** Asked separately, because a family may want help with the weekly summary but no AI talking with their child. */
 export function AiChoices({ value, set }: { value: AiUse; set: (v: Partial<AiUse>) => void }) {
+  if (!useAiReady()) return <p className="muted">This version of Tui has no AI. Everything works without it, and nothing your child says or does is sent anywhere.</p>;
   return (
     <>
       <Toggle on={value.aiTalk} set={(v) => set({ aiTalk: v })} title="Let AI talk with my child">In Talk Time, AI answers your child freely. Off, Tui uses conversations we wrote. Sends what your child says, as typed-out text, and their age. Tui takes out the nickname and other details it recognizes, but it can miss some.</Toggle>

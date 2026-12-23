@@ -11,6 +11,7 @@ export const startingLevels = () => Object.fromEntries(SOUNDS.map((s) => [s, 0])
 const empty = (): AppState => ({
   version: 1, child: null, permissions: null, voice: null, levels: startingLevels(),
   trials: [], talks: [], ladder: ladderFor(["stutter"]), myWords: [], packs: [], notes: [], therapistMessage: "", checks: [], skippedCheck: false,
+  homework: null, shareId: "", guesses: [], tree: { flowers: 0, day: "", today: 0 },
 });
 
 function read(): AppState {
@@ -66,7 +67,7 @@ export const KEEP_DAYS = 365;
 export function prune(s: AppState, now: number): Partial<AppState> {
   const fresh = (x: { t: number }) => x.t >= now - KEEP_DAYS * 86_400_000;
   return {
-    trials: s.trials.filter(fresh), talks: s.talks.filter(fresh), notes: s.notes.filter(fresh),
+    trials: s.trials.filter(fresh), talks: s.talks.filter(fresh), notes: s.notes.filter(fresh), guesses: s.guesses.filter(fresh),
     checks: s.checks.filter((c, i) => fresh(c) || i === s.checks.length - 1),
   };
 }
@@ -79,6 +80,13 @@ export async function deleteEverything() {
 }
 
 export const newId = () => crypto.randomUUID();
+
+/** Starts the demo from the same place every time. Never touches a real family's data. */
+export function startDemo(sample: Partial<AppState>) {
+  if (state.child && !isSample(state)) return false;
+  update(() => ({ ...empty(), ...sample }));
+  return true;
+}
 
 /** True while the family is only looking around with invented data. */
 export const isSample = (s: AppState): boolean => s.trials.some((t) => t.id.startsWith("sample-"));
