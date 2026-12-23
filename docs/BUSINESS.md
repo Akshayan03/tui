@@ -112,21 +112,25 @@ The field is crowded. Prices are as found in December 2026.
 
 | Product | Price | Gap we can use |
 |---|---|---|
-| Speech Blubs | $14.99 a month, $59.99 a year | No sound-by-sound feedback |
+| Speech Blubs | $14.49 a month, $59.99 a year | No sound-by-sound feedback |
 | Articulation Station Hive | $9.99 to $14.99 a month | Trusted by therapists, no AI |
 | Speech Therapy Magic | $9.99 a month | Scores 0 to 100, and says itself that it misses most distortions |
 | Little Words | $8.99 a month | Mainly a play companion |
-| SpeechLP | $15 to $59 a month, ages 2 to 9 | Closest rival. Has AI feedback and good ratings |
+| SpeechLP | $15 a month or $99 a year; Pro $59 a month or $349 a year ([App Store](https://apps.apple.com/us/app/id6752866135)) | **Closest rival.** Canadian, 4.4 stars from 123 ratings. Has live AI feedback, and therapists can already assign sounds and manage clients. Says voices are not uploaded. Its store label lists linked identifiers and advertising uses |
 | Better Speech, Expressable | Live therapy | They sell therapists' time. Expressable [raised $26 million in 2024](https://www.prnewswire.com/news-releases/expressable-raises-26m-series-b-to-expand-access-to-its-technology-enabled-speech-therapy-solution-302151537.html). Possible partners |
 
 Prices for several of these come from [one comparison article](https://goldpenguin.org/blog/best-ai-speech-therapy-apps-for-kids/), so recheck them before quoting.
 
 **How Tui differs:**
 
+Therapist assignment is **not** a difference: SpeechLP has it. These are:
+
 1. It shows the physics of the sound as it happens, instead of a score afterward. That is the part with trial evidence.
 2. It says "I'm not sure" and asks a grown-up, rather than guessing.
 3. It has a stuttering side that doesn't treat stuttering as an error to remove.
-4. Recordings are analyzed on the device.
+4. Recordings are analyzed on the device, with no account, no trackers and no ads. SpeechLP also says it doesn't upload voices, so the honest claim is "no account and no tracking", not "the only private one".
+5. A family starts by scanning a code. Nobody signs up for anything.
+6. For sounds software can't judge, the Guess Game uses a listener who doesn't know the word.
 
 **What could become a moat:** therapist-checked recordings, collected with separate consent. Each "Clear" or "Not yet" tap is an expert label on a real child's voice, which is scarce. Today we have none, so this is a plan and not an advantage yet.
 
@@ -150,7 +154,7 @@ Laws, app store rules and a launch checklist are in the [legal and launch guide]
 
 ## The next eight weeks
 
-The Spring 2027 deadline is **15 February 2027, 8pm Pacific**, with decisions by 5 March ([YC](https://www.ycombinator.com/apply)). Check the page before relying on that.
+The Spring 2027 deadline is **22 February 2027, 8pm Pacific**, with decisions by 12 March ([YC](https://www.ycombinator.com/apply), read 22 December 2026). Check the page before relying on that.
 
 **Weeks 1 and 2: talk to people.** Interview 20 therapists and 10 parents. Ask what they did last week, not whether they like the idea. Sign up a clinical advisor and book a privacy lawyer.
 
@@ -182,13 +186,13 @@ Replace anything in brackets, and don't submit a number you can't back up.
 > [Your real connection to this problem.] We interviewed [N] therapists. [N] said [the exact thing you heard most often].
 
 **What's new about what you're making?**
-> In a randomized trial with 108 children, visual biofeedback sped up early progress on R by 2.4 times. It has mostly needed clinic equipment. We run it in a browser, and when the app isn't sure it asks an adult instead of guessing.
+> In a randomized trial with 108 children, visual biofeedback sped up early progress on R by 2.4 times. Clinicians ran it, mostly with clinic equipment. We put that kind of picture in a browser. We haven't shown it works at home yet; that is what our pilot tests. When the app isn't sure, it asks an adult instead of guessing.
 
 **Who are your competitors, and what do you understand that they don't?**
-> Speech Blubs, SpeechLP and Articulation Station. Most sell to parents, so they lose the customer when the child succeeds. The therapist is the one who stays.
+> SpeechLP is the closest: AI feedback, and therapists can assign sounds. Speech Blubs and Articulation Station are bigger. We think a score isn't enough. A child needs to see what to change, and a therapist needs to trust the app when it says it isn't sure. Families also leave when the child succeeds, so the therapist is our customer relationship.
 
 **How far along are you?**
-> Working prototype. [N] therapists and [N] children in a pilot. Agreement with therapists: [N]%. [N] paying families.
+> Working prototype: a therapist sets homework, a child practices, and the results come back, all without accounts. [N] therapists and [N] children in a pilot. Agreement with therapists: [N]%. [N] paying families.
 
 **How will you make money?**
 > $19 a month from families, with about 85% gross margin by our estimate. US market about $576M a year for speech alone, then language disorders and adults.

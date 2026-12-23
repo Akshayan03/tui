@@ -52,6 +52,26 @@ COPPA is the US law on collecting personal information online from children unde
 
 Congress is still debating new children's online safety laws. None had passed as of the latest report I found, from November ([Crowell](https://www.crowell.com/en/insights/client-alerts/house-advances-bipartisan-kids-online-safety-bill-but-senate-showdown-looms) ○).
 
+## Canada
+
+Added because Canada is an obvious first or second market. Check it with a Canadian privacy lawyer.
+
+| Rule | What it means for Tui |
+|---|---|
+| **PIPEDA**, the federal privacy law for businesses △ | Meaningful consent, only what is needed, and safeguards that fit sensitive data. Quebec, Alberta and BC have their own laws |
+| **Children's Privacy Code** ([Privacy Commissioner](https://www.priv.gc.ca/en/privacy-topics/privacy-for-businesses/protection-of-children-for-businesses/childrens-privacy-code/children-code-final-report-2026/) ●), 20 October 2026. Guidance on PIPEDA, not a separate law. Comments close 20 January 2027 | Under 13, a parent consents in all but exceptional cases. Privacy settings start at their highest, data is kept no longer than needed, and health or biometric data needs a parent involved. Rewards such as points and streaks must not be used to collect more data |
+| **Medical device rules for software** ([Health Canada](https://www.canada.ca/en/health-canada/services/drugs-health-products/medical-devices/application-information/guidance-documents/software-medical-device-guidance-document.html) ●), 2019 guidance | Software is left out only if it meets all four conditions. One is that it doesn't acquire or analyze a signal. **Tui analyzes sound, so it may not qualify.** Wellness apps are outside the rules. Ask a lawyer which one Tui is |
+| **Health privacy laws** in each province △ | May apply once a clinic or school uses Tui for its patients |
+
+How Tui compares: recordings and AI start off, results stay on the device, and rewards collect nothing extra. Verified consent is still missing here too.
+
+## Links between therapists and families
+
+Homework and reports travel inside a link. The part after `#` is never sent to our server. That removes a database, not the duty of care:
+- **Anyone with the link can read it.** Reports hold numbers and a random code, never a name, age or recording. A therapist's message can hold anything they type, so the app asks them to leave out names.
+- **It can sit in a text or email account.** A clinic covered by HIPAA should send it the way it sends other patient information.
+- **The therapist's browser now holds initials, ages and results.** It has no password of its own. Clinics need a locked device, and real logins come before real patients.
+
 ## 2. AI that talks with children
 
 These laws were written for "AI companions", and Talk Time could be caught by some of them.
@@ -121,7 +141,7 @@ One tracker counts 12 states with dedicated laws, several starting in 2027 ([Rec
 | Student records (FERPA) | The school keeps control and we may use data only for its purposes ([overview](https://cdt.org/insights/commercial-companies-and-ferpas-school-official-exception-a-survey-of-privacy-policies/) ○) |
 | Consent through schools | The FTC decided not to settle this in the new rule, so older guidance applies ([rule notes](https://www.govinfo.gov/content/pkg/FR-2025-04-22/html/2025-05904.htm) ●) |
 | Contracts | Expect a data agreement per district. Many use a shared national template ([Orrick](https://www.reachcapital.com/wp-content/uploads/2025/12/Orrick-Contracting-Trends-for-EdTech.pdf) ○) |
-| Accessibility | Public schools must meet the WCAG 2.1 AA standard by April 2027 or April 2028, depending on size ([summary](https://accessible.org/news/doj-extends-ada-title-ii-web-compliance-deadline/) ○). They will ask us for proof. Tui hasn't been audited |
+| Accessibility | Public schools must meet the WCAG 2.1 AA standard by April 2027 or April 2028, depending on size ([summary](https://accessible.org/news/doj-extends-ada-title-ii-web-compliance-deadline/) ○). They will ask us for proof. Tui passes automated WCAG 2.2 AA checks (axe) on 12 screens, which isn't an audit |
 | Therapy minutes | Never suggest Tui replaces services in a child's legal education plan △ |
 | Free tier paid by grants | A federal program funds technology for students with disabilities. The last round I found closed in July 2025, and I couldn't confirm a 2027 round ([notice](https://www.govinfo.gov/content/pkg/FR-2025-06-25/pdf/2025-11614.pdf) ○). Don't build the budget on it |
 
@@ -156,7 +176,7 @@ Google Play has a matching [Families policy](https://support.google.com/googlepl
 | Name | Now **Tui** (say "too-ee"), after New Zealand's tūī, a songbird known for mimicking sounds. I found no children's speech app with this name. **But TUI, the travel company, holds a US registration for the word that covers education and training as well as travel** ([record](https://trademarks.justia.com/763/37/tui-76337074.html) ○), and it has several apps. It could object or block our registration, so ask a trademark lawyer **before launch**, not after. A longer name such as "Tui Speech" may help, but it isn't a sure fix. tuispeech.com and tuikids.com were unregistered on 22 December 2026. The bird also matters in Māori culture, so ask for Māori advice before using it as a brand △ |
 | Insurance | Ask about technology errors, cyber and general liability. Many policies now **exclude generative AI**, so ask in writing ([Insurance Business](https://www.insurancebusinessmag.com/us/news/professional-liability/isos-generative-ai-exclusion-is-already-on-thousands-of-cgl-policies-589971.aspx) ○) |
 | Open-source parts | Include the license notices for the fonts, the listening model and the libraries △ |
-| Other countries | Don't open them at launch. Europe treats health and children's data strictly △, and its rules for high-risk education AI start December 2027 ([Gibson Dunn](https://www.gibsondunn.com/eu-ai-act-omnibus-agreement) ○) |
+| Other countries | Canada has its own section below. Don't open others at launch. Europe treats health and children's data strictly △, and its rules for high-risk education AI start December 2027 ([Gibson Dunn](https://www.gibsondunn.com/eu-ai-act-omnibus-agreement) ○) |
 
 ## 9. What changed in the app because of this
 
@@ -181,7 +201,7 @@ Google Play has a matching [Families policy](https://support.google.com/googlepl
 
 ## 10. What to do, in order
 
-**Now, before the YC deadline on 15 February 2027**
+**Now, before the YC deadline on 22 February 2027**
 - [ ] Book a children's privacy lawyer and a medical device lawyer. Bring this guide
 - [ ] Find an SLP as co-founder or paid advisor
 - [ ] Ask a trademark lawyer whether TUI, the travel company, could stop us using Tui. Have a second name ready

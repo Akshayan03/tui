@@ -1,14 +1,17 @@
+import { useAiReady } from "../logic/client";
 import { CLIP_DAYS } from "../logic/clips";
 import { KEEP_DAYS, useApp } from "../logic/store";
 import { go } from "../ui/bits";
+import { Icon } from "../ui/Icon";
 
 /** Plain-language notice. Accurate for this prototype; a lawyer must finish it before launch (docs/LEGAL.md). */
 export function Privacy({ back = () => go("home") }: { back?: () => void }) {
   const app = useApp();
+  const ready = useAiReady();
   const now = (use: "aiTalk" | "aiWriting") => (app.permissions ? ` (${app.permissions[use] ? "on" : "off"} now)` : "");
   return (
     <main className="adult narrow">
-      <button className="back" onClick={back}><span aria-hidden="true">←</span> Back</button>
+      <button className="back" onClick={back}><Icon name="back" /> Back</button>
       <h1>What Tui keeps</h1>
       <p>Tui is a prototype. This page says what it does today. The company's name, address and contact details go here before launch.</p>
 
@@ -25,7 +28,19 @@ export function Privacy({ back = () => go("home") }: { back?: () => void }) {
       </section>
 
       <section>
+        <h2>Links you hand over yourself</h2>
+        <p>Tui has no accounts. A therapist's homework and your weekly report travel inside a link or a code to scan, and nobody gets one unless a person sends it.</p>
+        <ul>
+          <li><strong>Homework</strong> holds sounds, levels, practice words, how often, and a short message.</li>
+          <li><strong>A report</strong> holds numbers: practice days, minutes, tries and how many were on target for each sound. It has no nickname, age, recordings, or anything your child said.</li>
+          <li>Our server never sees what is inside. The app you send it with does, and anyone who gets the link can open it, so send it only to your therapist.</li>
+        </ul>
+        <p>A therapist's device keeps the initials and age they typed, plus the reports families sent, until they remove the child.</p>
+      </section>
+
+      <section>
         <h2>Sent away, only if you turn on AI</h2>
+        {!ready && <p><strong>This copy of Tui has no AI, so nothing in this part happens.</strong></p>}
         <p>There are two separate choices, and both start off. Whatever you turn on goes through our server to <strong>Anthropic</strong>, the company that makes the AI:</p>
         <ul>
           <li><strong>AI talks with my child</strong>{now("aiTalk")}: what your child says in Talk Time, as typed-out text, and their age</li>

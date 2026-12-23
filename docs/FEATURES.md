@@ -19,10 +19,22 @@ None of this is evidence that *Tui itself* works. That needs a pilot with real c
 | **Rounds of four.** Three right moves up, none or one right moves down | Keeps practice hard enough to learn and easy enough to succeed | Moving up on 3 of 4 follows [ChainingAI](https://pmc.ncbi.nlm.nih.gov/articles/PMC12379609), where all 5 participants improved. Moving down is our rule | Some |
 | **Less feedback as levels rise** | Constant feedback makes children depend on it | Motor learning principles ([Maas et al., 2008](https://pubs.asha.org/doi/10.1044/1058-0360%282008/025%29)). The ideal rate for speech isn't known | Some |
 | **"What did you hear?"** before the answer appears | Children need to catch their own errors when no app is there | Self-monitoring helps new sounds carry over ([review](https://pmc.ncbi.nlm.nih.gov/articles/PMC9422925)) | Some |
+| **The picture agrees with the score.** The cloud touches Tui only when the score hears an R, then the picture stays on the child's best moment | Before, an "ee" vowel also closed the gap, so "wee" could end looking like a hit | Found by watching the screen. A regression would teach the wrong sound | Tested here |
+| **Guess Game.** The child says a secret word. A grown-up who can't see it picks between two, such as "key" and "tea" | Software can't judge most sounds, and a parent who knows the word hears what they expect | Word pairs are among the most studied approaches for sound patterns ([Storkel, 2022](https://pubs.asha.org/doi/10.1044/2022_LSHSS-21-00105)). Playing it at home with a listener who can't see the word is our version, and we found no trial of that | Judgment |
+| **▶ Me, ▶ Tui** | Children judge a recording better than they judge themselves mid-word | Common practice | Judgment |
 | **Stops at 80 tries or 15 minutes** | Enough practice to matter, without a battle at home | 75 to 100 tries a session is one recommendation ([brief](https://www.pearsonassessments.com/content/dam/school/global/clinical/us/assets/ebp-briefs/ebp-v15a3.pdf)). The time limit is ours | Some |
 | **Every English consonant,** plus blends ("spoon"), word endings ("dog") and long words ("banana") | Children struggle with far more than R and S | 27 targets, each with its own words and how-to cue | Judgment |
 | **Only R and S are scored by the app.** For the rest, an adult listens and taps | We found no measurement reliable enough to score them, and a wrong "well done" does harm | Honest limit | Judgment |
 | **Checks the microphone** | A cheap headset removes the top of an S and makes a good one look bad | Found in our own testing. The app now says it's the microphone, not the child | Tested here |
+
+## Coming back
+
+| Feature | What problem it solves | Evidence | Strength |
+|---|---|---|---|
+| **Tui's tree.** A finished round opens a flower, and every third brings a visitor | Home practice "zaps your motivation", as one parent told researchers ([2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12083514)). The same study lists visible, step-by-step rewards among the things that help | Games raised motivation across 27 studies ([review](https://pmc.ncbi.nlm.nih.gov/articles/PMC9061057)). Failing in front of a game hurt it | Some |
+| **Flowers are for trying, never for being right** | A child with a hard sound would earn less, which is backwards | Follows from that review's warning about failure | Judgment |
+| **Flowers never fall, and six is the most a day** | A streak punishes a sick day and pushes a tired child to go on | Our choice. Canada's children's code warns against using streaks to collect data | Judgment |
+| **Comfort settings:** bigger text, calm screen, stronger contrast | Some children can't use a small, busy screen | WCAG 2.2 AA | Some |
 
 ## The first speech check
 
@@ -105,6 +117,11 @@ Parents tick what they notice, in plain words. Tui never names a condition as fa
 
 | Feature | What problem it solves | Evidence | Strength |
 |---|---|---|---|
+| **Homework by link or code.** The therapist picks sounds, levels, words, rounds and days. The family scans it | Homework is assigned far more often than it is followed up ([2025 review](https://pmc.ncbi.nlm.nih.gov/articles/PMC11606383)). A family that has to make an account may never start | Clear information helps parents keep going (same review) | Some |
+| **Report by link.** Numbers only, no name | The therapist sees what happened before the visit | Follow-up varies a lot between therapists ([survey](https://pubs.asha.org/doi/10.1044/2020_AJSLP-19-00071)) | Some |
+| **Next homework is filled in already** | A therapist with 50 children has no time for forms | Fixed rules: 80% on target suggests the next level. The therapist can change everything | Judgment |
+| **Homework starts near 24 tries a day,** up to 8 rounds per sound | Tui's old daily plan was one round of four tries per sound, far below any dose in the research | 70 to 100 tries a session, 2 to 4 times a week, is what therapists cite. We start lower because home isn't a clinic | Some |
+| **Path from sound to sentences,** instead of a percentage | Parents ask "is it getting better?", not "what is 72%?" | | Judgment |
 | **Weekly summary** in plain words | Parents don't know if practice is working | Never predicts a cure date and never compares children | Judgment |
 | **Caseload in order of need** | With 50 children, who needs you first? | Median caseload is 50 ([ASHA](https://www.asha.org/siteassets/surveys/2026-schools-survey-slp-caseload.pdf)). Fixed rules, not AI, so the order can be explained | Judgment |
 | **Chart with level changes marked** | A dip after moving from words to phrases is expected. Without the mark it looks like failure | Accuracy is only compared within one level | Judgment |
@@ -124,6 +141,8 @@ Parents tick what they notice, in plain words. Tui never names a condition as fa
 
 A parent makes two separate choices: AI may talk with the child, and AI may write for grown-ups. Both start off, and one never sends what the other covers. If AI is off or fails, conversations, plan wording, summaries and notes switch to built-in versions. Only word packs need it. The server also uses automatic fallbacks: if a safety filter declines a request, another Claude model answers.
 
+**The server itself starts with AI off** (`TUI_AI=off`), so the switches do nothing until the owner chooses a provider. Everything on this page except AI word packs works that way.
+
 ## Left out on purpose
 
 | Idea | Why not |
@@ -138,23 +157,26 @@ A parent makes two separate choices: AI may talk with the child, and AI may writ
 
 ## What was tested
 
-- **129 automated tests** cover scoring, practice rules, the speech check and plan, privacy, what Tui may say to a child, AI requests and AI failures. They pass.
-- **Full run in a browser** at phone, tablet and laptop sizes, with recorded voices played through a stand-in microphone: warm-up, scoring, conversation, safety flag, recording review and deletion.
+- **166 automated tests** cover scoring, practice rules, the speech check and plan, privacy, what Tui may say to a child, AI requests and AI failures. They pass.
+- **Full run in Chrome** on 22 December 2026: a therapist makes homework, a second browser opens the link, sets up a child, warms up, practices and sends a report, and the first browser files it under the right child. The QR code was read back by a decoder. Practice opened with the network off, nothing was sent to another company, and silence wasn't counted as a try. A computer voice was fed in as an audio stream. **A physical microphone wasn't tested in this round.**
+- **Automated accessibility checks** (axe, WCAG 2.2 AA) found nothing on 12 screens. That isn't an audit.
 - **Computer voice benchmark** (`npm run bench`, macOS only). Seven voices, each at normal and raised pitch:
 
 | | Correct | Clear sound missed | Wrong sound passed | Asked a grown-up | Refused: microphone or audio not good enough |
 |---|---|---|---|---|---|
-| R against W, 196 words | 180 | 7 | **3** | 6 | 0 |
-| S against SH and TH, 140 words | 60 | 20 | **0** | 0 | 60 |
+| R against W, 196 words | 178 | 0 | **6** | 12 | 0 |
+| S against SH and TH, 140 words | 56 | 20 | **0** | 4 | 60 |
 
-The S result needs care. Two natural-sounding voices scored 40 out of 40. On two older voices, S and SH are nearly the same sound, which caused all 20 misses. Three voices contain no high frequencies, so the app correctly refused them.
+Run on 22 December 2026. An earlier run of the same scoring code gave 180, 7, 3, 6 and 0 for R, because macOS doesn't always produce the same speech. Six wrong Rs passed out of 98, so a grown-up still matters.
+
+The S result needs care. Two natural-sounding voices scored 36 out of 40, with the other 4 sent to a grown-up. On two older voices, S and SH are nearly the same sound, which caused all 20 misses. Three voices contain no high frequencies, so the app correctly refused them.
 
 - **Speech check benchmark** (`npm run bench:check`, macOS only). Computer voices read every sentence clearly and with each error. The cut-offs were set on three voices, then tested on four others. Those four were also run once before a fix to how Tui chooses between two likely changes. The fix was prompted by the same mistake on the tuning voices, and no cut-off was moved to suit the four:
 
 | Four voices never used for tuning | Right | Not sure | Wrong |
 |---|---|---|---|
-| Clear words, 220 | 185 | 29 | 6 flagged by mistake |
-| Changed words, 212 | 174 named correctly | 30 | **8 missed** |
+| Clear words, 220 | 186 | 28 | 6 flagged by mistake |
+| Changed words, 212 | 175 named correctly | 28 | **9 missed** |
 
 **Computer voices are not children.** These numbers catch bugs. They don't show accuracy on real speech, on distorted sounds such as a lateral lisp, or on different accents.
 
@@ -163,9 +185,10 @@ The S result needs care. Two natural-sounding voices scored 40 out of 40. On two
 1. The speech check has never heard a real child. It can miss a problem, only a person can pick out a slushy S, and a clear result doesn't mean everything is fine. It doesn't listen for W, Y, B, D or ZH, and it can't detect stuttering, apraxia, voice or language problems. Those come only from what a parent ticks.
 2. No accounts. The child, family and therapist pages share one device, protected only by a multiplication question. **A parent could open the therapist page and see a safety flag.** Separate logins are required before any real use.
 3. The parent checkbox isn't verified consent under COPPA.
-4. Live Claude replies haven't been checked, because the saved sign-in on this computer has expired. The requests and every failure path were tested against a stand-in.
+4. Live AI has barely been checked. One summary and one word pack came back well through `claude-cli`. No live Talk Time conversation has been tried, and the billed API hasn't been called.
 5. Taking personal details out of a child's words is done with patterns. It misses some, so the parent's choice says so.
 6. Anthropic has [requirements for products used by minors](LEGAL.md#2-ai-that-talks-with-children) that Tui doesn't fully meet yet, such as monitoring.
 7. American English only. Accents and dialects are differences, not disorders, and scoring hasn't been checked for them.
 8. The name isn't cleared. A travel company holds a US registration for TUI that covers education ([legal guide](LEGAL.md)).
-9. The word lists, cues and difficulty advice for the new sounds were written from published guidance. No speech-language pathologist has reviewed them.
+9. A therapist's caseload lives in one browser. Clearing the browser loses it, and there is no password.
+10. The word lists, cues and difficulty advice for the new sounds were written from published guidance. No speech-language pathologist has reviewed them.

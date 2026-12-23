@@ -151,6 +151,8 @@ describe("choosing a writer", () => {
     expect(calls[0].opts.env).not.toHaveProperty("ANTHROPIC_API_KEY");
     expect(calls[0].args[calls[0].args.indexOf("--tools") + 1]).toBe("");
     expect(calls[0].args.join(" ")).not.toContain("secret words");
+    // The real command refuses a schema that names its own version.
+    expect(calls[0].args[calls[0].args.indexOf("--json-schema") + 1]).not.toContain("$schema");
     expect(calls[0].typed).toBe("secret words");
     await expect(claudeCli(reply("nonsense")).ask(schema, "s", "p", "low")).rejects.toThrow("no usable output");
     await expect(claudeCli(reply("", new Error("boom"))).ask(schema, "s", "p", "low")).rejects.toThrow("failed");

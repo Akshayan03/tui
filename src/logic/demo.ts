@@ -34,7 +34,7 @@ export interface DemoStep {
   say: string;
 }
 
-/** The two-minute path. docs and deliver/DEMO.md follow the same order. */
+/** The two-minute path. */
 export const DEMO_STEPS: DemoStep[] = [
   { id: "home", view: "home", title: "Meet Mika", say: "Mika is 7 and says “wabbit”. Mika’s therapist set today’s homework." },
   { id: "practice", view: "practice/r", title: "See your R", say: "Play the W one, then the R one. The cloud only drops for a real R." },

@@ -200,7 +200,7 @@ summary { cursor: pointer; padding: 8px 0; } pre { white-space: pre-wrap; font: 
   .welcome { grid-template-columns: 1fr; gap: 12px; align-content: center; } .welcome-art svg { width: 170px; }
   .practice-top .muted { font-size: 0.85rem; }
   .feedback { display: grid; grid-template-columns: 60px 1fr; gap: 10px 14px; padding: 14px 16px; } .feedback svg { width: 60px; height: auto; } .feedback .btn { grid-column: 1 / -1; min-height: 56px; }
-  .live { --room: 560px; } [data-demo] .live { --room: 650px; }
+  .live { --room: 560px; } [data-demo] .live { --room: 700px; }
 }
 .bar { width: min(300px, 45vw); height: 14px; border-radius: 7px; background: #fff; overflow: hidden; }
 .bar span { display: block; height: 100%; border-radius: 7px; background: var(--ink); }
@@ -302,7 +302,7 @@ button.guess-card:hover { box-shadow: 0 0 0 5px var(--ink); }
 .demo-text { flex: 1; min-width: 0; padding: 2px 8px; border: 0; background: none; text-align: left; line-height: 1.35; font-size: 0.98rem; }
 .demo-dots { display: flex; gap: 5px; padding-top: 6px; } .demo-dots i { width: 7px; height: 7px; border-radius: 50%; background: #64709f; } .demo-dots .on { background: var(--sun); }
 .demo-pill { position: fixed; z-index: 5; right: 12px; bottom: 12px; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 650; }
-[data-demo] main { padding-bottom: 120px; } [data-demo] .live { --room: 560px; } [data-demo] .practice { min-height: calc(100dvh - 20px); }
+[data-demo] main { padding-bottom: 120px; } [data-demo] .live { --room: 605px; } [data-demo] .practice { min-height: calc(100dvh - 20px); }
 
 /* Comfort */
 [data-big] { font-size: 21px; }
