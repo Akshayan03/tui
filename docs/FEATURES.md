@@ -125,9 +125,12 @@ Parents tick what they notice, in plain words. Tui never names a condition as fa
 | **Weekly summary** in plain words | Parents don't know if practice is working | Never predicts a cure date and never compares children | Judgment |
 | **Caseload in order of need** | With 50 children, who needs you first? | Median caseload is 50 ([ASHA](https://www.asha.org/siteassets/surveys/2026-schools-survey-slp-caseload.pdf)). Fixed rules, not AI, so the order can be explained | Judgment |
 | **Chart with level changes marked** | A dip after moving from words to phrases is expected. Without the mark it looks like failure | Accuracy is only compared within one level | Judgment |
-| **Check Tui's ear** | The therapist can hear a recording and overrule the app. The agreement rate appears after 10 checks | Human-in-the-loop, as the AI research recommends | Some |
+| **Check Tui's ear** | The therapist hears a recording and decides before seeing what Tui said. Recordings come up in random order, and the agreement rate appears after 10 checks | Human-in-the-loop, as the AI research recommends | Some |
 | **Word packs by interest** | A child who loves robots will say "robot" 80 times | AI writes them, code removes any word that could confuse scoring, and the therapist approves each one | Judgment |
 | **Note draft** | Too much non-therapy work is therapists' top reported barrier, named by 28% ([ASHA](https://www.asha.org/siteassets/surveys/2026-schools-survey-slp-caseload.pdf)) | Can't be approved until the clinician fills in the parts only they know | Some |
+| **Backups locked with a password** | Everything lives on one device, and Safari can clear a site after a week without a visit ([WebKit](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)). Not syncing between devices is also a common complaint about other apps | AES-256, with the key made from the password on the device. Nobody can reset it | Tested here |
+| **Reminders in the family's own calendar** | Practice gets forgotten more often than refused | Routines are among the things that help home practice ([2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12083514)). The entry says "Tui time" and nothing about the child | Some |
+| **Scoring study** | "Does it work on children?" is the question that decides whether Tui should exist | Two therapists judge recordings blind, and the page compares all three. It won't draw a conclusion from fewer than 10 children, or when the likely range is too wide ([pilot guide](PILOT.md)) | Standard method, not run yet |
 | **Message to the child** | Keeps the real relationship in view | | Judgment |
 
 ## Where AI is used
@@ -157,7 +160,8 @@ A parent makes two separate choices: AI may talk with the child, and AI may writ
 
 ## What was tested
 
-- **166 automated tests** cover scoring, practice rules, the speech check and plan, privacy, what Tui may say to a child, AI requests and AI failures. They pass.
+- **207 automated tests** cover scoring, the microphone, practice rules, the speech check and plan, privacy, backups, the study's arithmetic, what Tui may say to a child, AI requests and AI failures. They pass.
+- **Safari's engine** on macOS 27, on 26 December 2026: setup, homework, warm-up, a clear R, a W, the live picture, encryption, the report and the demo. **That is not an iPad.** The microphone was a computer voice, and nobody has tried a real one.
 - **Full run in Chrome** on 22 December 2026: a therapist makes homework, a second browser opens the link, sets up a child, warms up, practices and sends a report, and the first browser files it under the right child. The QR code was read back by a decoder. Practice opened with the network off, nothing was sent to another company, and silence wasn't counted as a try. A computer voice was fed in as an audio stream. **A physical microphone wasn't tested in this round.**
 - **Automated accessibility checks** (axe, WCAG 2.2 AA) found nothing on 12 screens. That isn't an audit.
 - **Computer voice benchmark** (`npm run bench`, macOS only). Seven voices, each at normal and raised pitch:
@@ -190,5 +194,5 @@ The S result needs care. Two natural-sounding voices scored 36 out of 40, with t
 6. Anthropic has [requirements for products used by minors](LEGAL.md#2-ai-that-talks-with-children) that Tui doesn't fully meet yet, such as monitoring.
 7. American English only. Accents and dialects are differences, not disorders, and scoring hasn't been checked for them.
 8. The name isn't cleared. A travel company holds a US registration for TUI that covers education ([legal guide](LEGAL.md)).
-9. A therapist's caseload lives in one browser. Clearing the browser loses it, and there is no password.
+9. A therapist's caseload lives in one browser with no password. It is only as safe as its last backup, and nobody is made to save one.
 10. The word lists, cues and difficulty advice for the new sounds were written from published guidance. No speech-language pathologist has reviewed them.

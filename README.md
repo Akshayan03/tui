@@ -11,6 +11,7 @@ This is a prototype. It has not been tested with children and is not a medical d
 **Two-minute demo:** open `/#demo`. It uses an invented child and a computer voice, needs no microphone, and won't start on a device where a real child is set up.
 
 - [Business plan](docs/BUSINESS.md)
+- [Running the pilot](docs/PILOT.md)
 - [Why every feature is here, and what was tested](docs/FEATURES.md)
 
 ## Run it
@@ -45,6 +46,7 @@ To add another provider, write one file in `server/writers`.
 | `npm test` | Automated tests |
 | `npm run bench` | Scores computer voices (macOS only, a minute or two the first time) |
 | `npm run bench:check` | Tests the first speech check on computer voices (macOS only, about four minutes the first time, under a minute after) |
+| `npm run check:browser` | Whole journeys in Chrome and in Safari's engine, with a computer voice as the microphone. Run `npm run build` first (macOS, with Chrome and Xcode) |
 | `npm run build`, then `npm start` | Production version on port 8787, or `PORT`. Set `HOST=0.0.0.0` on a server, behind HTTPS (browsers block the microphone without it) |
 
 ## Where things are
@@ -60,4 +62,4 @@ To add another provider, write one file in `server/writers`.
 
 ## Privacy
 
-A report link holds numbers only, never a nickname, age or recording, and the server never sees it. Recordings are scored in memory and dropped. If a parent opts in, they are kept in this browser for 30 days. Results are deleted after 365 days, except the latest speech check. AI has two separate switches, both off at first. If AI may talk with the child, the server receives the child's typed-out words and age. If AI may write for grown-ups, it receives age, interests, what the parent notices about their speech, and speech check and practice results. It never receives audio. The nickname and other personal details are taken out when recognized, but some can be missed. The live server stops the browser from contacting other companies. What needs a lawyer is in [docs/LEGAL.md](docs/LEGAL.md). The server doesn't store or log what a child says.
+A report link holds numbers only, never a nickname, age or recording, and the server never sees it. Recordings are scored in memory and dropped. If a parent opts in, they are kept in this browser for 30 days. Results are deleted after 365 days, except the latest speech check. A family or therapist can save a backup, locked with their own password before it leaves the page. AI has two separate switches, both off at first. If AI may talk with the child, the server receives the child's typed-out words and age. If AI may write for grown-ups, it receives age, interests, what the parent notices about their speech, and speech check and practice results. It never receives audio. The nickname and other personal details are taken out when recognized, but some can be missed. The live server stops the browser from contacting other companies. What needs a lawyer is in [docs/LEGAL.md](docs/LEGAL.md). The server doesn't store or log what a child says.

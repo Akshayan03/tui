@@ -8,7 +8,7 @@ import { day, go } from "./bits";
 import { Icon } from "./Icon";
 
 /** Phones and tablets hand files over through the share sheet. Computers save them. */
-export async function saveFile(text: string, name: string, type: "application/json" | "text/csv") {
+export async function saveFile(text: string, name: string, type: "application/json" | "text/csv" | "text/calendar") {
   const file = new File([text], name, { type });
   if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] });
   const url = URL.createObjectURL(file);

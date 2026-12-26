@@ -97,12 +97,36 @@ export interface Comparison {
   people: Agreement; tuiA: Agreement; tuiB: Agreement;
   /** Tui's average with the two of them, minus their agreement with each other, in points. */
   gap: number | null;
+  /** Where the gap would likely land with other children, 95 times in 100. Null with too few children to tell. */
+  range: [number, number] | null;
   /** Both therapists said not yet, and Tui said clear. The harmful mistake. */
   passed: { n: number; of: number };
   /** Both said clear, and Tui said not yet. */
   missed: { n: number; of: number };
   /** Left to a grown-up. */
   asked: number;
+}
+
+/**
+ * Forty tries from one child are not forty children, so whole children are drawn again and again (a cluster bootstrap)
+ * to see how much the answer depends on who happened to take part.
+ */
+function likelyGap(all: { child: string; people: boolean; a: boolean; b: boolean }[]): [number, number] | null {
+  const kids = new Map<string, { n: number; lead: number }>();
+  for (const x of all) {
+    const k = kids.get(x.child) ?? { n: 0, lead: 0 };
+    kids.set(x.child, { n: k.n + 1, lead: k.lead + (Number(x.a) + Number(x.b)) / 2 - Number(x.people) });
+  }
+  const list = [...kids.values()];
+  if (list.length < 5) return null;
+  let seed = 20261226;
+  const pick = () => list[Math.floor((((seed = (seed * 16807) % 2147483647) - 1) / 2147483646) * list.length)];
+  const gaps = Array.from({ length: 2000 }, () => {
+    let n = 0, lead = 0;
+    for (let i = 0; i < list.length; i++) { const k = pick(); n += k.n; lead += k.lead; }
+    return (100 * lead) / n;
+  }).sort((x, y) => x - y);
+  return [gaps[50], gaps[1949]];
 }
 
 export function compare(a: Judged[], b: Judged[]): Comparison {
@@ -118,6 +142,7 @@ export function compare(a: Judged[], b: Judged[]): Comparison {
   return {
     shared: both.length, children: new Set(both.map(({ x }) => x.child)).size, people, tuiA, tuiB,
     gap: people.percent === null ? null : (tuiA.percent! + tuiB.percent!) / 2 - people.percent,
+    range: likelyGap(all.map(({ x, y }) => ({ child: x.child, people: yes(x.heard) === yes(y.heard), a: yes(x.tui) === yes(x.heard), b: yes(x.tui) === yes(y.heard) }))),
     passed: { n: wrong.filter(yes).length, of: wrong.length }, missed: { n: right.filter((v) => v === "not-yet").length, of: right.length },
     asked: both.filter(({ x }) => x.tui === "close").length,
   };
@@ -125,4 +150,13 @@ export function compare(a: Judged[], b: Judged[]): Comparison {
 
 /** Below this, the numbers move too much with each recording to say anything. Judgment, not a rule from research. */
 export const ENOUGH = { clips: 100, children: 10 };
+/** Points. How far behind the therapists Tui may be and still count as hearing what they hear. Also judgment. */
 export const GOAL = 5;
+
+export type Outcome = "none" | "early" | "as-often" | "less-often" | "unclear";
+/** Only says what would still hold with other children. */
+export function outcome(c: Comparison): Outcome {
+  if (c.gap === null) return "none";
+  if (c.people.total < ENOUGH.clips || c.children < ENOUGH.children || !c.range) return "early";
+  return c.range[0] >= -GOAL ? "as-often" : c.range[1] < -GOAL ? "less-often" : "unclear";
+}

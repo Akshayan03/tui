@@ -158,7 +158,7 @@ The Spring 2027 deadline is **22 February 2027, 8pm Pacific**, with decisions by
 
 **Weeks 1 and 2: talk to people.** Interview 20 therapists and 10 parents. Ask what they did last week, not whether they like the idea. Sign up a clinical advisor and book a privacy lawyer.
 
-**Weeks 3 to 5: find out if it works.** Ask 3 to 5 therapists to use it with 15 to 20 children in their sessions, with proper consent. Have two therapists judge each recording without seeing the app's answer or each other's. Ask your advisor whether an ethics board must approve this first.
+**Weeks 3 to 5: find out if it works.** Ask 3 to 5 therapists to use it with 15 to 20 children in their sessions, with proper consent. Have two therapists judge each recording without seeing the app's answer or each other's. Ask your advisor whether an ethics board must approve this first. Tui has a blind listening study built in, and [the pilot guide](PILOT.md) walks through it.
 
 | Question | Continue if | Otherwise |
 |---|---|---|

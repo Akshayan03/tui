@@ -348,3 +348,9 @@ button.guess-card:hover { box-shadow: 0 0 0 5px var(--ink); }
 kbd { padding: 1px 7px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
 @media (pointer: coarse) { .keys { display: none; } }
 .welcome .keep-hint { background: #fff; }
+
+/* Reminders */
+.day-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.day-picks button { width: 44px; height: 44px; border: 2px solid #8b9ab8; border-radius: 50%; background: #fff; font-weight: 650; }
+.day-picks [aria-pressed="true"] { background: var(--leaf); border-color: var(--leaf); color: #fff; }
+.row.end { align-items: end; }

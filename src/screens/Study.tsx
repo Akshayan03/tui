@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { playRecording } from "../logic/clips";
 import { BackupError, unseal } from "../logic/backup";
-import { compare, ENOUGH, fromCsv, GOAL, shuffled, toCsv, unpack, type Comparison, type Heard, type Judged, type Study as StudyFile, type StudyClip } from "../logic/study";
+import { compare, ENOUGH, fromCsv, GOAL, outcome, shuffled, toCsv, unpack, type Comparison, type Heard, type Judged, type Study as StudyFile, type StudyClip } from "../logic/study";
 import { SOUND_LABEL, type Sound } from "../logic/types";
 import { saveFile, WRONG } from "../ui/Backup";
 import { Back } from "../ui/bits";
@@ -180,13 +180,17 @@ function Results() {
   );
 }
 
+const points = (n: number) => `${Math.abs(Math.round(n))} ${n < 0 ? "below" : "above"}`;
 /** Says what the numbers can and can't carry before anyone quotes them. */
 function verdict(c: Comparison): string {
   if (!c.shared) return "These two files have no recordings in common.";
-  if (c.gap === null) return "There is no recording that all three gave an answer for.";
-  if (c.people.total < ENOUGH.clips || c.children < ENOUGH.children) return `Too early to say. Aim for ${ENOUGH.clips} recordings judged by all three, from ${ENOUGH.children} children. This has ${c.people.total} from ${c.children}.`;
-  if (c.gap >= -GOAL) return `Tui agrees with the therapists about as often as they agree with each other.`;
-  return `Tui agrees with the therapists ${Math.round(-c.gap)} points less often than they agree with each other.`;
+  switch (outcome(c)) {
+    case "none": return "There is no recording that all three gave an answer for.";
+    case "early": return `Too early to say. Aim for at least ${ENOUGH.clips} recordings judged by all three, from ${ENOUGH.children} children. This has ${c.people.total} from ${c.children}.`;
+    case "as-often": return "Tui agrees with the therapists about as often as they agree with each other.";
+    case "less-often": return `Tui agrees with the therapists less often than they agree with each other, by about ${Math.round(-c.gap!)} points.`;
+    case "unclear": return "Not settled yet. More children would narrow it down.";
+  }
 }
 
 function Outcome({ c, names: [a, b] }: { c: Comparison; names: [string, string] }) {
@@ -209,7 +213,8 @@ function Outcome({ c, names: [a, b] }: { c: Comparison; names: [string, string] 
           </table>
         </>
       )}
-      <p className="muted">Agreement uses the {c.people.total} recordings where all three gave an answer. Kappa is agreement beyond luck: 0 is chance, 1 is perfect. Many tries from one child count less than they seem to, so report the number of children too.</p>
+      {c.range && <p>Compared with how often the therapists agree with each other, Tui is {points(c.gap!)}. With other children, it would likely land between {points(c.range[0])} and {points(c.range[1])}. The goal is no more than {GOAL} below.</p>}
+      <p className="muted">Agreement uses the {c.people.total} recordings where all three gave an answer. Kappa is agreement beyond luck: 0 is chance, 1 is perfect. The likely range counts children, not tries, because many tries from one child are not many children.</p>
     </section>
   );
 }

@@ -17,6 +17,7 @@ import { ComfortPicker } from "../ui/ComfortPicker";
 import { Icon } from "../ui/Icon";
 import { Journey } from "../ui/Journey";
 import { PlanView } from "../ui/PlanView";
+import { Remind } from "../ui/Remind";
 import { ShareBox } from "../ui/ShareBox";
 import { Trend } from "../ui/Trend";
 import { Week } from "../ui/Week";
@@ -110,6 +111,10 @@ export function Family() {
             <p>Answer what your child said first. Then, if a sound was clear, tell them you noticed. Leave the unclear ones alone in real talk.</p>
           )}
           <p>A few short days beat one long one. Tui stops after 15 minutes on purpose, and nothing is lost by missing a day.</p>
+          <details>
+            <summary>Remind us</summary>
+            <Remind days={app.homework?.days ?? 3} />
+          </details>
           {app.talks.length > 0 && (
             <>
               <h3>Talk Time</h3>

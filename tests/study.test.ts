@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { seal, unseal } from "../src/logic/backup";
 import { sampleState } from "../src/logic/sample";
-import { compare, fromCsv, makeStudy, pack, shuffled, toCsv, unpack, type Heard, type Judged } from "../src/logic/study";
+import { compare, fromCsv, makeStudy, outcome, pack, shuffled, toCsv, unpack, type Heard, type Judged } from "../src/logic/study";
 import type { AppState } from "../src/logic/types";
 
 const now = new Date(2026, 11, 26, 18).getTime();
@@ -36,6 +36,34 @@ describe("comparing Tui with two therapists", () => {
   it("claims nothing from nothing", () => {
     expect(compare(rows("A", "yy", "yy"), [])).toMatchObject({ shared: 0, gap: null, people: { percent: null, kappa: null } });
     expect(compare(rows("A", "yy", "yy"), rows("B", "yy", "yy")).people.kappa).toBeNull();
+  });
+});
+
+describe("what may be said about it", () => {
+  /** `kids` children with ten recordings each. The first therapist hears R on even ones; the others differ on the shares given. */
+  const study = (kids: number, second: (k: number, i: number) => boolean, tui: (k: number, i: number) => boolean) => {
+    const make = (who: string, flip: (k: number, i: number) => boolean) => Array.from({ length: kids * 10 }, (_, n) => {
+      const [k, i] = [Math.floor(n / 10), n % 10], truth = i % 2 === 0;
+      return { ...row(n, who, truth !== flip(k, i) ? "yes" : "not-yet", truth !== tui(k, i) ? "yes" : "not-yet"), child: `child${k}` };
+    });
+    return compare(make("A", () => false), make("B", second));
+  };
+  const tenth = (_: number, i: number) => i === 0, half = (_: number, i: number) => i < 5;
+  it("says as often only when it would hold with other children", () => {
+    const c = study(12, tenth, tenth);
+    expect(outcome(c)).toBe("as-often");
+    expect(c.range![0]).toBeGreaterThanOrEqual(-5);
+  });
+  it("says less often when Tui is clearly behind", () => expect(outcome(study(12, tenth, half))).toBe("less-often"));
+  it("won't settle it when a few children carry the difference", () => {
+    const c = study(12, tenth, (k, i) => (k < 2 ? i < 6 : i === 0));
+    expect(c.gap).toBeLessThan(0);
+    expect(outcome(c)).toBe("unclear");
+  });
+  it("won't say anything from many tries by few children", () => {
+    const c = study(4, tenth, tenth);
+    expect(c.range).toBeNull();
+    expect(outcome(c)).toBe("early");
   });
 });
 

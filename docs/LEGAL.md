@@ -209,7 +209,7 @@ Google Play has a matching [Families policy](https://support.google.com/googlepl
 
 **Before any real child tries it**
 - [ ] Keep "Let AI talk with my child" off in the pilot until the AI list below is finished
-- [ ] Run it in the therapist's own sessions, with recordings kept on the device
+- [ ] Run it in the therapist's own sessions. Recordings stay on the device unless someone saves them as a locked file for the [scoring study](PILOT.md). **That file is a child's voice.** The consent form has to cover who listens, where the file is kept and when it is deleted
 - [ ] Get written parent permission, and the child's own yes
 - [ ] Ask an independent ethics board whether it needs to review the pilot. If results will be published or shared as research, assume yes
 - [ ] Write down who acts, and how fast, if a child says something worrying

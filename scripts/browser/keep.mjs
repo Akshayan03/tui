@@ -63,8 +63,11 @@ await f.click("text=Save the recordings for a scoring study"); ok("study needs w
 await f.check("text=This family has agreed in writing"); await audit(f, "therapist, this child");
 const studyName = await save(f, "details:has-text('scoring study')", "study.json"); ok("study file saves", studyName.startsWith("tui-recordings-"), `${studyName}, ${Math.round(readFileSync(`${T}/study.json`).length / 1024)} kB`);
 ok("nothing readable in it", !/Robin|abcdef2345|ree/.test(readFileSync(`${T}/study.json`, "utf8").slice(0, 200)));
+// Reminders
+await f.goto(`${URL}/#family`); await gate(f).catch(() => {}); await f.click("text=Remind us"); await f.click("[aria-label=Friday]"); await f.fill("input[type=time]", "17:15"); await audit(f, "reminders");
+{ const box = f.locator("details:has-text('Remind us')"); const [d] = await Promise.all([f.waitForEvent("download"), box.getByRole("button", { name: "Add to calendar" }).click()]); await d.saveAs(`${T}/tui-time.ics`); await box.screenshot({ path: `${T}/k-remind.png` }); const ics = readFileSync(`${T}/tui-time.ics`, "utf8"); ok("reminder has the chosen days and no name", /BYDAY=MO,WE;COUNT=20/.test(ics) && /T171500/.test(ics) && !ics.includes("Robin"), d.suggestedFilename()); }
 // Family backup, opened on a new device
-await f.goto(`${URL}/#family`); await gate(f).catch(() => {}); await f.waitForSelector("text=Keep it safe"); await audit(f, "family");
+await f.waitForSelector("text=Keep it safe"); await audit(f, "family");
 await f.locator("section", { hasText: "Keep it safe" }).last().screenshot({ path: `${T}/k-safe.png` });
 ok("backup saves", (await save(f, "section:has(h2:text('Keep it safe'))", "backup.json")).startsWith("tui-backup-"));
 ok("says it saved", await f.isVisible("text=Keep the password safe"));
