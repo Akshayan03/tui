@@ -1,7 +1,9 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { askAiStatus } from "./logic/client";
+import { getCases } from "./logic/caseload";
 import { expireClips } from "./logic/clips";
-import { prune, update, useApp } from "./logic/store";
+import { askToKeep } from "./logic/keep";
+import { isSample, prune, update, useApp } from "./logic/store";
 import type { AppState } from "./logic/types";
 import { Check } from "./screens/Check";
 import { Family } from "./screens/Family";
@@ -63,6 +65,11 @@ function Screens() {
       .then((gone) => gone.length && update((s) => ({ trials: s.trials.map((t) => (gone.includes(t.id) ? { ...t, hasClip: false } : t)) })))
       .catch(() => {});
   }, []);
+
+  const worthKeeping = (app.child !== null && !isSample(app)) || getCases().some((c) => !c.sample);
+  useEffect(() => {
+    if (worthKeeping) askToKeep();
+  }, [worthKeeping]);
 
   const [page, arg] = at.split(/[/=]/, 2);
   const started = useRef(false);

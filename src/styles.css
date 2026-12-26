@@ -333,3 +333,9 @@ button.guess-card:hover { box-shadow: 0 0 0 5px var(--ink); }
   .print-sheet { display: grid !important; gap: 18px; } .print-sheet td { font-size: 1.6rem; }
   :root, .adult { background: #fff; }
 }
+
+/* Backups */
+.keep-hint { display: flex; gap: 14px; align-items: start; padding: 16px 20px; border-radius: 16px; background: var(--sky); max-width: 640px; }
+.keep-hint .icon { flex: none; margin-top: 2px; }
+.bring { width: 100%; max-width: 420px; } .bring[open] { padding: 6px 20px 20px; border-radius: 20px; background: #fff; }
+.bring form + form { padding-top: 18px; border-top: 1px solid var(--line); width: 100%; }

@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { EXPECTED_BY, NO_FLAGS, readiness, referralReasons, type Flags } from "../logic/norms";
 import { ladderFor, NEEDS } from "../logic/needs";
+import { howToKeep } from "../logic/keep";
 import { inWords } from "../logic/sounds";
 import { applyHomework } from "../logic/share";
 import { update } from "../logic/store";
 import { SOUND_LABEL, type Child } from "../logic/types";
+import { KeepHint, OpenBackup, PasteHomework } from "../ui/Backup";
 import { AiChoices, go, NeedPicker, SoundPicker, Toggle, type AiUse } from "../ui/bits";
 import { openDemo } from "../ui/DemoBar";
 import { Icon } from "../ui/Icon";
@@ -37,6 +39,11 @@ export function Setup() {
             <button className="btn quiet" onClick={() => openDemo()}><Icon name="play" /> See the demo</button>
           </div>
           <button className="link" onClick={() => go("therapist")}><Icon name="clipboard" /> I'm a therapist</button>
+          <details className="bring">
+            <summary>I have a homework link or a backup</summary>
+            <div className="stack"><PasteHomework /><OpenBackup /></div>
+          </details>
+          {howToKeep() === "ios" && <KeepHint started={false} />}
           <p className="muted">For practice between therapy visits. Tui does not diagnose or replace a speech-language pathologist.</p>
           <p><button type="button" className="link" onClick={() => setReading(true)}>What Tui keeps, and for how long</button></p>
         </div>

@@ -13,6 +13,7 @@ import { weeklyStats } from "../logic/summaries";
 import { triage } from "../logic/triage";
 import { LEVEL_NAMES, LEVELS, SOUND_LABEL, SOUNDS, isScored, type AppState, type Level, type NoteRecord, type Sound } from "../logic/types";
 import { Back, day, go, WrittenBy } from "../ui/bits";
+import { KeepHint, OpenBackup, SaveBackup } from "../ui/Backup";
 import { HomeworkView, PrintSheet } from "../ui/HomeworkView";
 import { Icon } from "../ui/Icon";
 import { PlanView } from "../ui/PlanView";
@@ -36,6 +37,7 @@ export function Therapist({ open }: { open?: string }) {
   const one = cases.find((c) => c.id === open);
   if (one) return <RemoteCase key={one.id} c={one} />;
   const now = Date.now();
+  const mine = cases.filter((c) => !c.sample);
   const concern = app.talks.some((t) => t.concern);
   const rows = [...(app.child ? [thisChild(app, now)] : []), ...cases.map((c) => rowFor(c, now))]
     .map((c) => ({ c, t: triage(c, c.id === "this" && concern) }))
@@ -78,6 +80,16 @@ export function Therapist({ open }: { open?: string }) {
           </div>
         </>
       )}
+      <section>
+        <h2>Keep it safe</h2>
+        <p>This list lives only in this browser. {mine.length > 0 && "Save a backup every week or two, or to move to another device."}</p>
+        <KeepHint started={mine.length > 0} />
+        {mine.length > 0 && <SaveBackup make={() => ({ kind: "caseload", t: now, cases: mine })} />}
+        <details>
+          <summary>Open a backup</summary>
+          <OpenBackup />
+        </details>
+      </section>
     </main>
   );
 }

@@ -77,10 +77,15 @@ export const homeworkLink = (h: Homework, origin: string) => `${origin}/#homewor
 export const reportLink = (r: Report, origin: string) => `${origin}/#report=${toUrl(r)}`;
 export const readHomework = (code: string) => open(HomeworkSchema, code);
 export const readReport = (code: string) => open(ReportSchema, code);
-/** Accepts a whole pasted message with a link somewhere in it. */
+/** Accept a whole pasted message with a link somewhere in it. */
 export const findReport = (text: string): Report | null => {
   const code = text.match(/#?report=([\w-]+)/)?.[1];
   return code ? readReport(code) : null;
+};
+/** Gives back the code itself, ready to open. */
+export const findHomework = (text: string): string | null => {
+  const code = text.match(/#?homework=([\w-]+)/)?.[1];
+  return code && readHomework(code) ? code : null;
 };
 
 /** Splits what a therapist typed, and says which words can't be used and why. */

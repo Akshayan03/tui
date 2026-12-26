@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
-import type { Homework, Report } from "./share";
-import { statsFrom } from "./share";
+import { z } from "zod";
+import { HomeworkSchema, ReportSchema, statsFrom, type Homework, type Report } from "./share";
 import type { CaseRow } from "./sample";
 import { LEVEL_NAMES, SOUND_LABEL, type Level, type NoteRecord, type Sound } from "./types";
 
@@ -16,6 +16,12 @@ export interface Case {
   notes?: NoteRecord[];
   sample?: true;
 }
+
+export const CaseSchema = z.object({
+  id: z.string().regex(/^[a-z0-9]{6,16}$/), label: z.string().max(12), age: z.number().int().min(0).max(120), addedAt: z.number(),
+  homework: HomeworkSchema.nullable(), reports: z.array(ReportSchema),
+  notes: z.array(z.object({ id: z.string(), t: z.number(), text: z.string(), approved: z.boolean() })).optional(),
+});
 
 // Kept apart from the family's data, so deleting one never touches the other.
 const KEY = "tui-caseload-v1";
@@ -59,6 +65,27 @@ export function fileReport(r: Report): boolean {
   const reports = [...c.reports.filter((x) => x.t !== r.t), r].sort((a, b) => a.t - b.t).slice(-KEEP);
   updateCase(c.id, { reports });
   return true;
+}
+
+const byKey = <T,>(items: T[], key: (x: T) => string | number) => [...new Map(items.map((x) => [key(x), x])).values()];
+
+/** Adds a backup to what is here. Nothing is lost on either side, and opening the same backup twice changes nothing. */
+export function mergeCases(from: Case[]) {
+  const here = new Map(cases.map((c) => [c.id, c]));
+  for (const c of from) {
+    const mine = here.get(c.id);
+    if (!mine) {
+      here.set(c.id, c);
+      continue;
+    }
+    here.set(c.id, {
+      ...mine,
+      homework: (c.homework?.t ?? 0) > (mine.homework?.t ?? 0) ? c.homework : mine.homework,
+      reports: byKey([...c.reports, ...mine.reports], (r) => r.t).sort((a, b) => a.t - b.t).slice(-KEEP),
+      notes: byKey([...(c.notes ?? []), ...(mine.notes ?? [])], (n) => n.id).sort((a, b) => a.t - b.t),
+    });
+  }
+  set([...here.values()]);
 }
 
 const DAY = 86_400_000;

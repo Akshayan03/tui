@@ -12,6 +12,7 @@ import { ladderFor, NEEDS } from "../logic/needs";
 import { guessScore, makeReport, newCode, reportLink } from "../logic/share";
 import { week } from "../logic/tree";
 import { SOUND_LABEL } from "../logic/types";
+import { KeepHint, OpenBackup, PasteHomework, SaveBackup } from "../ui/Backup";
 import { ComfortPicker } from "../ui/ComfortPicker";
 import { Icon } from "../ui/Icon";
 import { Journey } from "../ui/Journey";
@@ -130,8 +131,25 @@ export function Family() {
             <PlanView result={app.checks.at(-1)!} />
           </details>
         ) : <p>No speech check yet.</p>}
+        <details>
+          <summary>Got new homework?</summary>
+          <PasteHomework />
+        </details>
         <button className="btn quiet" onClick={() => go("check")}>{app.checks.length ? "Do the check again" : "Do the speech check"}</button>
       </section>
+
+      {!isSample(app) && (
+        <section>
+          <h2>Keep it safe</h2>
+          <p>{child.nickname}'s practice lives only on this device. A backup lets you move it to another one. Recordings stay behind.</p>
+          <KeepHint started />
+          <SaveBackup make={() => ({ kind: "family", t: Date.now(), state: app })} />
+          <details>
+            <summary>Open a backup</summary>
+            <OpenBackup />
+          </details>
+        </section>
+      )}
 
       <section>
         <h2>Comfort</h2>

@@ -14,22 +14,22 @@ const empty = (): AppState => ({
   homework: null, shareId: "", guesses: [], tree: { flowers: 0, day: "", today: 0 },
 });
 
+/** Brings data saved by an older version up to date. */
+function fromSaved(parsed: AppState): AppState {
+  // Only an exact yes counts, so data saved before AI had two switches starts with both off.
+  const p = parsed.permissions;
+  const permissions = p && { consentAt: p.consentAt, keepClips: p.keepClips === true, aiTalk: p.aiTalk === true, aiWriting: p.aiWriting === true };
+  // Older data knew only about stuttering, and only four sounds.
+  const old = parsed.child as (AppState["child"] & { stutters?: boolean }) | null;
+  const child = old && { ...old, needs: old.needs ?? (old.stutters ? ["stutter" as const] : []) };
+  const checks = (parsed.checks ?? []).map((c) => ({ ...c, plan: { ...c.plan, needs: c.plan.needs ?? ((c.plan as { stutter?: boolean }).stutter ? ["stutter" as const] : []), unheard: c.plan.unheard ?? 0 } }));
+  return { ...empty(), ...parsed, permissions, child, checks, levels: { ...startingLevels(), ...parsed.levels } };
+}
+
 function read(): AppState {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as AppState;
-      if (parsed.version === 1) {
-        // Only an exact yes counts, so data saved before AI had two switches starts with both off.
-        const p = parsed.permissions;
-        const permissions = p && { consentAt: p.consentAt, keepClips: p.keepClips === true, aiTalk: p.aiTalk === true, aiWriting: p.aiWriting === true };
-        // Older data knew only about stuttering, and only four sounds.
-        const old = parsed.child as (AppState["child"] & { stutters?: boolean }) | null;
-        const child = old && { ...old, needs: old.needs ?? (old.stutters ? ["stutter" as const] : []) };
-        const checks = (parsed.checks ?? []).map((c) => ({ ...c, plan: { ...c.plan, needs: c.plan.needs ?? ((c.plan as { stutter?: boolean }).stutter ? ["stutter" as const] : []), unheard: c.plan.unheard ?? 0 } }));
-        return { ...empty(), ...parsed, permissions, child, checks, levels: { ...startingLevels(), ...parsed.levels } };
-      }
-    }
+    const parsed = JSON.parse(localStorage.getItem(KEY) ?? "null") as AppState | null;
+    if (parsed?.version === 1) return fromSaved(parsed);
   } catch {
     // Unreadable or blocked storage: start fresh rather than fail to open.
   }
@@ -46,7 +46,16 @@ export function update(change: (s: AppState) => Partial<AppState>) {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch {
-    // Storage full or blocked. Practice still works for this visit.
+    // Storage full or blocked. Practice still works for this visit. If it is full, the last three months matter more than
+    // the year before, so make room once and try again.
+    const recent = state.trials.filter((t) => t.t > Date.now() - 90 * 86_400_000);
+    if (recent.length < state.trials.length)
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ ...state, trials: recent }));
+        state = { ...state, trials: recent };
+      } catch {
+        // Blocked altogether.
+      }
   }
   listeners.forEach((f) => f());
 }
@@ -78,6 +87,13 @@ export async function deleteEverything() {
   localStorage.removeItem(KEY);
   listeners.forEach((f) => f());
 }
+
+/** Opens a backup on this device. Recordings are not in it, and another microphone needs its own warm-up. */
+export const restore = (saved: AppState) =>
+  update(() => {
+    const s = fromSaved(saved);
+    return { ...s, voice: null, trials: s.trials.map((t) => (t.hasClip ? { ...t, hasClip: false } : t)) };
+  });
 
 export const newId = () => crypto.randomUUID();
 

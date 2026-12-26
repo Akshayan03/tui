@@ -3,6 +3,9 @@ import { addCase, fileReport, getCases, updateCase, useCases } from "../logic/ca
 import { applyHomework, readHomework, readReport, type Homework, type Report } from "../logic/share";
 import { getState, update, useApp } from "../logic/store";
 import { SOUND_LABEL } from "../logic/types";
+import { howToKeep } from "../logic/keep";
+import { KeepHint } from "../ui/Backup";
+import { Icon } from "../ui/Icon";
 import { HomeworkView } from "../ui/HomeworkView";
 import { day } from "../ui/bits";
 import { Tui } from "../ui/Tui";
@@ -25,6 +28,7 @@ const Broken = () => (
 
 export function HomeworkIn({ code }: { code: string }) {
   const child = useApp().child;
+  const [copied, setCopied] = useState(false);
   const h = readHomework(code);
   if (!h) return <Broken />;
   return (
@@ -41,6 +45,14 @@ export function HomeworkIn({ code }: { code: string }) {
         )}
         <button className="btn quiet" onClick={() => leave("home")}>Not now</button>
       </div>
+      {howToKeep() === "ios" && (
+        <section>
+          <h2>Is Tui on your home screen?</h2>
+          <p>Codes always open here in the browser. Copy this and paste it in the Tui you use.</p>
+          <button className="btn quiet" onClick={() => void navigator.clipboard.writeText(location.href).then(() => setCopied(true))}><Icon name={copied ? "check" : "copy"} /> {copied ? "Copied" : "Copy homework"}</button>
+          {!child && <KeepHint started={false} />}
+        </section>
+      )}
       {child && getState().homework && <p className="muted">This replaces the homework you have now. Practice so far is kept.</p>}
     </main>
   );
