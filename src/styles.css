@@ -363,6 +363,7 @@ kbd { padding: 1px 7px; border: 1px solid var(--line); border-radius: 6px; font:
   .practice .live { grid-row: 2 / 4; align-self: center; justify-self: end; width: min(100%, (100dvh - var(--foot, 150px)) * 1.55); }
   .practice .live figcaption { margin-inline: 0; font-size: 1.25rem; }
   .practice:has(.live) .kid-word { align-self: end; }
+  .practice:has(.live) .actions { padding-top: 22px; }
   .practice:has(.live) .feedback { flex-wrap: wrap; justify-content: center; }
   .practice:has(.live) .feedback > div { flex: 1 1 200px; }
   .practice:has(.live) .feedback .btn { flex: 1 1 100%; }
