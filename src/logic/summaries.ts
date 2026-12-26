@@ -16,7 +16,7 @@ export function weeklyStats(state: AppState, now: number): Stats {
   return {
     age: state.child?.age ?? 7,
     days: new Set(recent.map((t) => new Date(t.t).toDateString())).size,
-    minutes: Math.round(activeMinutes(recent)),
+    minutes: recent.length ? Math.max(1, Math.round(activeMinutes(recent))) : 0,
     sounds: (state.child?.sounds ?? []).map((sound) => {
       // Accuracy is only ever compared within one level. Mixing words with sentences would hide
       // real progress and make every step up look like a setback.

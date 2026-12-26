@@ -143,7 +143,7 @@ export function Family() {
           <h2>Keep it safe</h2>
           <p>{child.nickname}'s practice lives only on this device. A backup lets you move it to another one. Recordings stay behind.</p>
           <KeepHint started />
-          <SaveBackup make={() => ({ kind: "family", t: Date.now(), state: app })} />
+          <SaveBackup kind="family" make={() => ({ kind: "family", t: Date.now(), state: app })} />
           <details>
             <summary>Open a backup</summary>
             <OpenBackup />

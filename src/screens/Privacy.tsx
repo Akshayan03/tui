@@ -24,7 +24,7 @@ export function Privacy({ back = () => go("home") }: { back?: () => void }) {
           <li><strong>Recordings</strong>, only if you turn them on, for {CLIP_DAYS} days. Otherwise sound is scored in memory and thrown away.</li>
           <li><strong>A note of worrying words</strong> from Talk Time, on the Therapist page, until someone marks it followed up or {KEEP_DAYS} days pass.</li>
         </ul>
-        <p>Old items are removed the next time Tui is opened after their time is up. Anyone who can use this device can open Tui.</p>
+        <p>Old items are removed the next time Tui is opened after their time is up. Anyone who can use this device can open Tui. Some browsers clear sites that haven't been opened for a while.</p>
       </section>
 
       <section>
@@ -36,6 +36,15 @@ export function Privacy({ back = () => go("home") }: { back?: () => void }) {
           <li>Our server never sees what is inside. The app you send it with does, and anyone who gets the link can open it, so send it only to your therapist.</li>
         </ul>
         <p>A therapist's device keeps the initials and age they typed, plus the reports families sent, until they remove the child.</p>
+      </section>
+
+      <section>
+        <h2>Files you save yourself</h2>
+        <ul>
+          <li><strong>A backup</strong> holds everything above except recordings. It is locked with a password you choose, on this device, before it is saved. We don't get a copy and can't open it if you forget the password.</li>
+          <li><strong>Recordings for a scoring study</strong> can be saved from the Therapist page as a locked file, and only by a person. They hold your child's voice, age and a random code, not a name. That needs your written agreement first, and you can say no and keep using Tui.</li>
+        </ul>
+        <p>Wherever you put a file, it stays until you delete it there.</p>
       </section>
 
       <section>

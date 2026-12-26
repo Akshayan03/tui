@@ -14,6 +14,7 @@ import { MyTalk } from "./screens/MyTalk";
 import { Practice } from "./screens/Practice";
 import { Privacy } from "./screens/Privacy";
 import { Setup } from "./screens/Setup";
+import { Study } from "./screens/Study";
 import { Talk } from "./screens/Talk";
 import { Therapist } from "./screens/Therapist";
 import { TreePage } from "./screens/TreePage";
@@ -23,7 +24,7 @@ import { DemoBar, openDemo } from "./ui/DemoBar";
 import { Tui } from "./ui/Tui";
 
 const view = () => location.hash.slice(1) || "home";
-const TITLES: Record<string, string> = { practice: "Sound practice", guess: "Guess Game", talk: "Talk Time", mytalk: "My Talk", tree: "Your tree", family: "Family", therapist: "Therapist", check: "Speech check", warmup: "Warm up", privacy: "Privacy" };
+const TITLES: Record<string, string> = { practice: "Sound practice", guess: "Guess Game", talk: "Talk Time", mytalk: "My Talk", tree: "Your tree", family: "Family", therapist: "Therapist", check: "Speech check", warmup: "Warm up", privacy: "Privacy", study: "Scoring study" };
 
 /** A crash should never leave a child looking at an empty page. */
 class Recover extends Component<{ children: ReactNode }, { broken: boolean }> {
@@ -52,7 +53,7 @@ function Screens() {
     const change = () => {
       const next = view();
       // Leaving the adult pages locks them again.
-      if (!/^(family|therapist|report)/.test(next)) sessionStorage.removeItem("grown-up");
+      if (!/^(family|therapist|report|study)/.test(next)) sessionStorage.removeItem("grown-up");
       setAt(next);
     };
     addEventListener("hashchange", change);
@@ -106,6 +107,7 @@ function Page({ page, arg, app }: { page: string; arg?: string; app: AppState })
   if (page === "report" && arg) return <GrownUpGate key="r"><ReportIn code={arg} /></GrownUpGate>;
   // A therapist's own device has no child on it.
   if (page === "therapist") return <GrownUpGate key="t"><Therapist open={arg} /></GrownUpGate>;
+  if (page === "study") return <GrownUpGate key="s"><Study /></GrownUpGate>;
   if (!app.child || !app.permissions) return <Setup />;
   // New families start with the speech check, unless a therapist has already chosen the sounds.
   if (page === "check" || (!app.checks.length && !app.skippedCheck)) return <Check key={app.checks.length} />;

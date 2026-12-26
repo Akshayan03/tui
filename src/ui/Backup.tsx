@@ -8,8 +8,8 @@ import { day, go } from "./bits";
 import { Icon } from "./Icon";
 
 /** Phones and tablets hand files over through the share sheet. Computers save them. */
-async function handOver(text: string, name: string) {
-  const file = new File([text], name, { type: "application/json" });
+export async function saveFile(text: string, name: string, type: "application/json" | "text/csv") {
+  const file = new File([text], name, { type });
   if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] });
   const url = URL.createObjectURL(file);
   const a = Object.assign(document.createElement("a"), { href: url, download: name });
@@ -17,8 +17,9 @@ async function handOver(text: string, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-export function SaveBackup({ make }: { make: () => Contents }) {
-  const kind = make().kind;
+const NAMES = { family: "backup", caseload: "caseload", study: "recordings" };
+
+export function SaveBackup({ kind, make, label = "Save a backup" }: { kind: Contents["kind"]; make: () => Contents | Promise<Contents>; label?: string }) {
   const [asking, setAsking] = useState(false);
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -28,8 +29,8 @@ export function SaveBackup({ make }: { make: () => Contents }) {
     e.preventDefault();
     setState("busy");
     try {
-      const contents = make();
-      await handOver(await seal(contents, password), `tui-${kind === "family" ? "backup" : "caseload"}-${new Date().toISOString().slice(0, 10)}.json`);
+      const contents = await make();
+      await saveFile(await seal(contents, password), `tui-${NAMES[kind]}-${new Date().toISOString().slice(0, 10)}.json`, "application/json");
       noteBackup(kind, contents.t);
       setAsking(false);
       setPassword("");
@@ -42,7 +43,7 @@ export function SaveBackup({ make }: { make: () => Contents }) {
   if (!asking)
     return (
       <div className="row">
-        <button className="btn quiet" onClick={() => (setAsking(true), setState("idle"))}><Icon name="save" /> Save a backup</button>
+        <button className="btn quiet" onClick={() => (setAsking(true), setState("idle"))}><Icon name="save" /> {label}</button>
         <span className="muted" role="status">{state === "done" ? "Saved. Keep the password safe." : last ? `Last one: ${day(last)}` : "None yet"}</span>
       </div>
     );
@@ -50,7 +51,7 @@ export function SaveBackup({ make }: { make: () => Contents }) {
     <form className="stack" onSubmit={save}>
       <label className="field">Choose a password for it
         <input type={show ? "text" : "password"} required minLength={MIN_PASSWORD} autoFocus autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-        <small className="muted">At least {MIN_PASSWORD} characters. Write it down. Nobody can open the backup without it, not even us.</small>
+        <small className="muted">At least {MIN_PASSWORD} characters. Write it down. Nobody can open the file without it, not even us.</small>
       </label>
       <label className="check"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /><span>Show it</span></label>
       {state === "failed" && <p className="error" role="alert">That didn't save. Try again.</p>}
@@ -62,7 +63,7 @@ export function SaveBackup({ make }: { make: () => Contents }) {
   );
 }
 
-const WRONG: Record<BackupError["reason"], string> = {
+export const WRONG: Record<BackupError["reason"], string> = {
   "not-a-backup": "That isn't a Tui backup.",
   "wrong-password": "That password doesn't open it.",
 };
@@ -75,6 +76,7 @@ export function OpenBackup() {
   /** Opened, but there is already a child here, so a grown-up has to say it may be replaced. */
   const [waiting, setWaiting] = useState<Extract<Contents, { kind: "family" }> | null>(null);
   const use = (c: Contents) => {
+    if (c.kind === "study") return setError("Those are recordings for a scoring study. Open them from the Therapist page, under Scoring study.");
     if (c.kind === "caseload") mergeCases(c.cases);
     else restore(c.state);
     go(c.kind === "caseload" ? "therapist" : "home");

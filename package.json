@@ -11,6 +11,7 @@
     "test": "vitest run",
     "bench": "tsx scripts/bench-voices.ts",
     "bench:check": "tsx scripts/bench-check.ts",
+    "check:browser": "bash scripts/browser/run.sh",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -31,7 +32,9 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "axe-core": "^4.14.1",
     "concurrently": "^10.1.0",
+    "playwright-core": "^1.66.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"

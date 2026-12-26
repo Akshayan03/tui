@@ -65,7 +65,7 @@ export function LiveTarget({ mic, sound, voice, active, ended }: { mic: Mic | nu
   return (
     <figure className={`live ${hit ? "live-hit" : ""}`}>
       <svg viewBox="0 0 400 240" role="img" aria-label={label}>
-        <rect width="400" height="240" rx="24" fill="var(--sky-deep)" />
+        <rect width="400" height="240" fill="var(--sky-deep)" />
         <circle cx="342" cy="50" r="24" fill="var(--sun)" opacity={hit ? 1 : 0.35} />
         {sound === "r" ? (
           <>

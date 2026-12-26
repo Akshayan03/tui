@@ -1,14 +1,15 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Stats, TextReply } from "../logic/api";
 import { addCase, fileReport, removeCase, rowFor, suggestNext, updateCase, useCases, type Case as ChildCase } from "../logic/caseload";
 import { agreement, byDay } from "../logic/chain";
 import { getNote, getPack, useAiReady } from "../logic/client";
-import { playClip } from "../logic/clips";
+import { loadClip, playClip } from "../logic/clips";
 import { agreement as checkAgreement, PATTERNS, patternOf, type CheckResult } from "../logic/check";
 import { CONTENT } from "../logic/content";
 import type { CaseRow } from "../logic/sample";
 import { applyHomework, findReport, guessScore, homeworkLink, makeReport, newCode, pointsFrom, statsFrom } from "../logic/share";
 import { isSample, newId, update, updateTrial, useApp } from "../logic/store";
+import { makeStudy } from "../logic/study";
 import { weeklyStats } from "../logic/summaries";
 import { triage } from "../logic/triage";
 import { LEVEL_NAMES, LEVELS, SOUND_LABEL, SOUNDS, isScored, type AppState, type Level, type NoteRecord, type Sound } from "../logic/types";
@@ -33,6 +34,8 @@ export function Therapist({ open }: { open?: string }) {
   const app = useApp();
   const cases = useCases();
   const [adding, setAdding] = useState<"child" | "report" | null>(null);
+  // Coming back from the child just added, the form has done its job.
+  useEffect(() => setAdding(null), [open]);
   if (open === "this" && app.child) return <Case back={() => go("therapist")} />;
   const one = cases.find((c) => c.id === open);
   if (one) return <RemoteCase key={one.id} c={one} />;
@@ -70,7 +73,7 @@ export function Therapist({ open }: { open?: string }) {
                   <tr key={c.id} onClick={() => go(`therapist/${c.id}`)}>
                     <td><button className="link strong" onClick={(e) => (e.stopPropagation(), go(`therapist/${c.id}`))}>{c.name}</button><small>{c.age} years{(c.sample || (c.id === "this" && isSample(app))) && ", invented"}</small></td>
                     <td><span className={`status s${t.rank}`}>{t.label}</span><small>{t.why}</small></td>
-                    <td>{c.stats.sounds.map((s) => `${SOUND_LABEL[s.sound]}, ${s.level.toLowerCase()}`).join("; ") || "Talk Time"}</td>
+                    <td>{c.stats.sounds.map((s) => `${SOUND_LABEL[s.sound]}, ${s.level.toLowerCase()}`).join("; ") || (c.id === "this" ? "Talk Time" : "No homework yet")}</td>
                     <td>{c.stats.days} {c.stats.days === 1 ? "day" : "days"}, {c.stats.minutes} min</td>
                     <td>{c.stats.sounds.map((s) => (s.percent === null ? "Too few tries" : `${s.percent}%`)).join("; ")}</td>
                   </tr>
@@ -84,12 +87,13 @@ export function Therapist({ open }: { open?: string }) {
         <h2>Keep it safe</h2>
         <p>This list lives only in this browser. {mine.length > 0 && "Save a backup every week or two, or to move to another device."}</p>
         <KeepHint started={mine.length > 0} />
-        {mine.length > 0 && <SaveBackup make={() => ({ kind: "caseload", t: now, cases: mine })} />}
+        {mine.length > 0 && <SaveBackup kind="caseload" make={() => ({ kind: "caseload", t: now, cases: mine })} />}
         <details>
           <summary>Open a backup</summary>
           <OpenBackup />
         </details>
       </section>
+      <p><button className="link" onClick={() => go("study")}><Icon name="ear" /> Scoring study: does Tui hear what you hear?</button></p>
     </main>
   );
 }
@@ -280,11 +284,17 @@ function SpeechCheck({ result, earlier }: { result: CheckResult; earlier?: Check
 function Review({ trials, agree }: { trials: AppState["trials"]; agree: { same: number; total: number } }) {
   const [missing, setMissing] = useState(false);
   const keeps = useApp().permissions?.keepClips;
-  // Uncertain scores first: that is where a trained ear adds the most.
+  /** What Tui said, shown only after the therapist has decided. Seeing it first would pull their answer toward it. */
+  const [told, setTold] = useState<AppState["trials"][number] | null>(null);
+  // In the order of their random ids. Picking the hardest first would make the agreement rate look worse than it is.
   const queue = trials
     .filter((t) => t.hasClip && t.engine && !t.therapist)
-    .sort((a, b) => Math.abs(a.engine!.score - 0.5) - Math.abs(b.engine!.score - 0.5))
+    .sort((a, b) => (a.id < b.id ? -1 : 1))
     .slice(0, 5);
+  const decide = (t: AppState["trials"][number], heard: "yes" | "not-yet") => {
+    updateTrial(t.id, { therapist: heard, verdict: heard, decidedBy: "therapist" });
+    setTold({ ...t, therapist: heard });
+  };
   return (
     <section>
       <h2>Check Tui's ear</h2>
@@ -293,17 +303,41 @@ function Review({ trials, agree }: { trials: AppState["trials"]; agree: { same: 
       <ul className="review">
         {queue.map((t) => (
           <li key={t.id}>
-            <span><strong>{t.text}</strong><small>Tui: {t.engine!.verdict === "yes" ? "clear" : t.engine!.verdict === "close" ? "not sure" : "not yet"}</small></span>
+            <strong>{t.text}</strong>
             <span className="row">
               <button className="chip" onClick={() => void playClip(t.id).then((ok) => setMissing(!ok))}>Play</button>
-              <button className="chip" onClick={() => updateTrial(t.id, { therapist: "yes", verdict: "yes", decidedBy: "therapist" })}>Clear</button>
-              <button className="chip" onClick={() => updateTrial(t.id, { therapist: "not-yet", verdict: "not-yet", decidedBy: "therapist" })}>Not yet</button>
+              <button className="chip" onClick={() => decide(t, "yes")}>Clear</button>
+              <button className="chip" onClick={() => decide(t, "not-yet")}>Not yet</button>
             </span>
           </li>
         ))}
       </ul>
+      <p className="muted" role="status">{told ? `${told.text}: you said ${said(told.therapist!)}, Tui said ${said(told.engine!.verdict)}.` : queue.length > 0 ? "You'll see what Tui said after you decide." : ""}</p>
       {missing && <p className="error" role="alert">That recording has passed its 30 days and was deleted.</p>}
+      {keeps && trials.some((t) => t.hasClip && t.engine) && <ForStudy />}
     </section>
+  );
+}
+
+const said = (v: "yes" | "close" | "not-yet") => (v === "yes" ? "clear" : v === "close" ? "not sure" : "not yet");
+
+/** Recordings leave this device only here, and only by someone's hand. */
+function ForStudy() {
+  const app = useApp();
+  const [agreed, setAgreed] = useState(false);
+  return (
+    <details>
+      <summary>Save the recordings for a scoring study</summary>
+      <div className="stack">
+        <p>One locked file with every R and S recording on this device, the child's age and a random code. No name.</p>
+        <label className="check"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /><span>This family has agreed in writing to share recordings for the study.</span></label>
+        {agreed && <SaveBackup kind="study" label="Save recordings" make={() => {
+          const code = app.homework?.id ?? (app.shareId || newCode());
+          if (!app.homework && !app.shareId) update(() => ({ shareId: code }));
+          return makeStudy(app, code, Date.now(), loadClip);
+        }} />}
+      </div>
+    </details>
   );
 }
 

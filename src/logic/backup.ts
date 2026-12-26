@@ -5,9 +5,10 @@
 import { z } from "zod";
 import { CaseSchema, type Case } from "./caseload";
 import { SOUNDS } from "./sounds";
+import { StudySchema, type Study } from "./study";
 import type { AppState } from "./types";
 
-export type Contents = { kind: "family"; t: number; state: AppState } | { kind: "caseload"; t: number; cases: Case[] };
+export type Contents = { kind: "family"; t: number; state: AppState } | { kind: "caseload"; t: number; cases: Case[] } | Study;
 
 export class BackupError extends Error {
   constructor(readonly reason: "not-a-backup" | "wrong-password") {
@@ -36,6 +37,7 @@ const FamilySchema = z.looseObject({
 const ContentsSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("family"), t: z.number(), state: FamilySchema }),
   z.object({ kind: z.literal("caseload"), t: z.number(), cases: z.array(CaseSchema) }),
+  StudySchema,
 ]);
 
 const text64 = (bytes: Uint8Array) => {
