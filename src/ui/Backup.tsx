@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { BackupError, lastBackup, MIN_PASSWORD, noteBackup, seal, unseal, type Contents } from "../logic/backup";
-import { mergeCases } from "../logic/caseload";
+import { mergeCases, setSampleCases } from "../logic/caseload";
 import { howToKeep, install } from "../logic/keep";
 import { findHomework } from "../logic/share";
 import { getState, isSample, restore } from "../logic/store";
@@ -78,7 +78,11 @@ export function OpenBackup() {
   const use = (c: Contents) => {
     if (c.kind === "study") return setError("Those are recordings for a scoring study. Open them from the Therapist page, under Scoring study.");
     if (c.kind === "caseload") mergeCases(c.cases);
-    else restore(c.state);
+    else {
+      // Opened from inside the demo, its invented children must not stay behind in a real family's list.
+      setSampleCases([]);
+      restore(c.state);
+    }
     go(c.kind === "caseload" ? "therapist" : "home");
   };
   const open = async (e: FormEvent) => {

@@ -78,6 +78,8 @@ await n.fill(".bring input[type=password]", PASSWORD); await n.click(".bring for
 ok("the new device has everything", after.child.nickname === "Robin" && after.trials.length === before.trials.length && after.tree.flowers === before.tree.flowers, `${after.trials.length} tries, ${after.tree.flowers} flower`);
 ok("but asks for its own warm-up", after.voice === null);
 await n.setInputFiles("body", []).catch(() => {});
+const d2 = await device(); await d2.goto(`${URL}/#demo`); await d2.waitForSelector(".jobs"); await d2.goto(`${URL}/#therapist`); await d2.click("text=Open a backup"); await d2.setInputFiles("input[type=file]", `${T}/backup.json`); await d2.fill("input[type=password]", PASSWORD); await d2.click("details form .btn"); await d2.waitForSelector("text=Hi, Robin!"); await d2.goto(`${URL}/#therapist`); await gate(d2); await d2.waitForSelector(".cases");
+ok("a backup opened in the demo leaves no invented children", (await d2.locator(".cases tbody tr").count()) === 1 && !(await d2.innerText("main")).includes("invented"));
 // Leaving while the microphone is still opening must not leave it on
 await n.goto(`${URL}/#warmup`); ok("a slow microphone is shut if the page is left", await n.evaluate(async () => {
   let track; navigator.mediaDevices.getUserMedia = async () => { await new Promise((r) => setTimeout(r, 300)); const c = new AudioContext(); const d = c.createMediaStreamDestination(); [track] = d.stream.getTracks(); return d.stream; };
