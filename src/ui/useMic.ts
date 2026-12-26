@@ -5,6 +5,7 @@ import { RATE } from "../engine/synth";
 const HELP: Record<MicError["reason"], string> = {
   denied: "Tui can't use the microphone. Ask a grown-up to allow it in the browser's site settings, then try again.",
   missing: "No microphone was found. Plug one in, then try again.",
+  stopped: "The microphone switched off. Tap to try again.",
   unsupported: "This browser can't record sound. Try a recent Safari, Chrome or Edge.",
 };
 
@@ -19,11 +20,18 @@ export function useMic(demo = false) {
 
   useEffect(() => {
     alive.current = true;
-    return () => {
-      alive.current = false;
+    const shut = () => {
       abort.current?.abort();
       mic.current?.close();
       mic.current = null;
+    };
+    // The microphone never stays on behind another app. It opens again on the next try.
+    const hide = () => document.hidden && shut();
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      alive.current = false;
+      document.removeEventListener("visibilitychange", hide);
+      shut();
     };
   }, []);
 
@@ -46,7 +54,13 @@ export function useMic(demo = false) {
       onStart?.(mic.current);
       return await recording;
     } catch (e) {
-      if (e instanceof MicError) setError(HELP[e.reason]);
+      if (e instanceof MicError) {
+        setError(HELP[e.reason]);
+        if (e.reason === "stopped") {
+          mic.current?.close();
+          mic.current = null;
+        }
+      }
       else if (!(e instanceof DOMException && e.name === "AbortError")) setError("Recording stopped unexpectedly. Try again.");
       return null;
     } finally {
