@@ -2,7 +2,7 @@ import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
 const URL = process.env.URL ?? "http://127.0.0.1:8790";
 const out = process.argv[2]; mkdirSync(out, { recursive: true });
-const b = await chromium.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true, args: ["--autoplay-policy=no-user-gesture-required"] });
+const b = await chromium.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true, args: ["--autoplay-policy=no-user-gesture-required", "--mute-audio"] });
 const errors = [];
 for (const [name, viewport] of [["tablet", { width: 1024, height: 768 }], ["phone", { width: 390, height: 844 }]]) {
   const page = await (await b.newContext({ viewport, deviceScaleFactor: 1.5 })).newPage();

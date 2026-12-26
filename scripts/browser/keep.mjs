@@ -6,7 +6,7 @@ mkdirSync(T, { recursive: true });
 let bad = 0; const ok = (n, c, more = "") => { if (!c) bad++; console.log(c ? "PASS" : "FAIL", n, more); };
 setTimeout(() => { console.log("STUCK"); process.exit(1); }, 170000).unref();
 const errors = [];
-const b = await chromium.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true, args: ["--autoplay-policy=no-user-gesture-required"] });
+const b = await chromium.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true, args: ["--autoplay-policy=no-user-gesture-required", "--mute-audio"] });
 const axe = readFileSync("node_modules/axe-core/axe.min.js", "utf8");
 const device = async (wav) => {
   const c = await b.newContext({ viewport: { width: 820, height: 1100 }, acceptDownloads: true, reducedMotion: "reduce", bypassCSP: true, permissions: ["clipboard-read", "clipboard-write"] });
@@ -78,6 +78,12 @@ await n.fill(".bring input[type=password]", PASSWORD); await n.click(".bring for
 ok("the new device has everything", after.child.nickname === "Robin" && after.trials.length === before.trials.length && after.tree.flowers === before.tree.flowers, `${after.trials.length} tries, ${after.tree.flowers} flower`);
 ok("but asks for its own warm-up", after.voice === null);
 await n.setInputFiles("body", []).catch(() => {});
+// Leaving while the microphone is still opening must not leave it on
+await n.goto(`${URL}/#warmup`); ok("a slow microphone is shut if the page is left", await n.evaluate(async () => {
+  let track; navigator.mediaDevices.getUserMedia = async () => { await new Promise((r) => setTimeout(r, 300)); const c = new AudioContext(); const d = c.createMediaStreamDestination(); [track] = d.stream.getTracks(); return d.stream; };
+  [...document.querySelectorAll("button")].find((x) => x.textContent.includes("My turn")).click(); await new Promise((r) => setTimeout(r, 50));
+  Object.defineProperty(document, "hidden", { value: true, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); await new Promise((r) => setTimeout(r, 1200)); return track.readyState === "ended";
+}));
 // Two therapists, then results
 const listen = async (who, choose) => {
   const p = await device(); await p.goto(`${URL}/#study`); await gate(p); await p.waitForSelector("text=Your initials"); if (who === "AB") await audit(p, "study"); 

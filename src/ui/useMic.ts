@@ -43,7 +43,8 @@ export function useMic(demo = false) {
     try {
       if (!mic.current) {
         const opened = demo ? Mic.pretend(RATE) : await Mic.open();
-        if (!alive.current) {
+        // The page went away, or into the background, while the microphone was opening.
+        if (!alive.current || control.signal.aborted) {
           opened.close();
           return null;
         }

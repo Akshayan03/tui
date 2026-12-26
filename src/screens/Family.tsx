@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { byDay } from "../logic/chain";
 import { getSummary, useAiReady } from "../logic/client";
+import { noteBackup } from "../logic/backup";
 import { deleteAllClips } from "../logic/clips";
 import type { TextReply } from "../logic/api";
 import { CUES } from "../logic/content";
@@ -174,7 +175,7 @@ export function Family() {
             <div className="notice">
               <p>This deletes {child.nickname}'s practice, recordings and settings from this device. It can't be undone.</p>
               <div className="row">
-                <button className="btn danger" onClick={() => void deleteEverything().then(() => go("home"))}>Delete everything</button>
+                <button className="btn danger" onClick={() => (noteBackup("family", undefined), void deleteEverything().then(() => go("home")))}>Delete everything</button>
                 <button className="btn quiet" onClick={() => setConfirming(false)}>Keep it</button>
               </div>
             </div>

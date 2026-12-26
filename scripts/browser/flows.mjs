@@ -33,7 +33,7 @@ await t.pdf({ path: `${T}/f-print.pdf` }).catch((e) => ok("print", false, e.mess
 // 2. The family opens it on its own device, with a real microphone stream
 const dir = `${T}/family-profile`; rmSync(dir, { recursive: true, force: true });
 const family = async (wav) => {
-  const c = await chromium.launchPersistentContext(dir, { executablePath: exe, headless: true, viewport: { width: 820, height: 1100 }, args: ["--autoplay-policy=no-user-gesture-required"] });
+  const c = await chromium.launchPersistentContext(dir, { executablePath: exe, headless: true, viewport: { width: 820, height: 1100 }, args: ["--autoplay-policy=no-user-gesture-required", "--mute-audio"] });
   await c.grantPermissions(["clipboard-read", "clipboard-write"], { origin: URL });
   await c.addInitScript((data) => {
     navigator.mediaDevices.getUserMedia = async () => {

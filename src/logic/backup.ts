@@ -89,7 +89,7 @@ const saved = (): Saved => {
   }
 };
 export const lastBackup = (kind: Contents["kind"]): number | null => saved()[kind] ?? null;
-export function noteBackup(kind: Contents["kind"], t: number) {
+export function noteBackup(kind: Contents["kind"], t: number | undefined) {
   try {
     localStorage.setItem(KEY, JSON.stringify({ ...saved(), [kind]: t }));
   } catch {

@@ -16,3 +16,5 @@ wav("sh", join(silence(0.6), hiss(3800, 1500, 1, 0.3), silence(1.2)));
 wav("ree", join(silence(0.4), demoSay("ree", true).samples, silence(1.2)));
 wav("wee", join(silence(0.4), demoSay("ree", false).samples, silence(1.2)));
 wav("silence", silence(4));
+// What the demo says, for the video
+for (const text of ["ree", "ray", "rye", "row", "roo", "rah", "raw"]) for (const clear of [true, false]) wav(`say-${clear ? text : text.replace(/^r/, "w")}`, demoSay(text, clear).samples);
