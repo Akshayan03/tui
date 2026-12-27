@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import type { z } from "zod";
 import { PackRequest, PlanRequest, Stats, TalkRequest } from "../src/logic/api";
+import { packed } from "./packed";
 import { aiStatus, parentSummary, planText, practicePack, report, sessionNote, talk } from "./ai";
 
 const app = express();
@@ -58,6 +59,7 @@ route("/api/note", Stats, sessionNote);
 const dev = process.argv.includes("--dev");
 const dist = resolve(import.meta.dirname, "../dist");
 if (!dev && existsSync(dist)) {
+  app.use(packed(dist));
   app.use("/assets", express.static(resolve(dist, "assets"), { immutable: true, maxAge: "1y" }));
   app.use(express.static(dist));
   app.use((_req, res) => res.sendFile(resolve(dist, "index.html")));

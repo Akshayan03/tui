@@ -60,7 +60,7 @@ await p.waitForSelector(".reward"); await p.click("text=Stop here"); await p.cli
 const first = await p.textContent(".kid-word"); ok("coming back starts with a different word", !said.includes(first), `${said.join(" ")}, then ${first}`);
 
 // 4. Two tabs
-await p.goto(`${URL}/#therapist`); await gate(p); ok("therapist page lists both children", (await p.locator(".cases tbody tr").count()) === 2);
+await p.goto(`${URL}/#therapist`); await gate(p); await p.waitForSelector(".cases"); ok("therapist page lists both children", (await p.locator(".cases tbody tr").count()) === 2);
 const add = async (q, label) => { await q.click("button:has-text('Add a child')"); await q.fill("input[maxlength='12']", label); await q.click("form >> text=Add"); await q.waitForSelector(".homework"); };
 const q = await page("other tab"); await q.goto(`${URL}/#therapist`); await gate(q); await add(q, "BB");
 await p.waitForSelector(".cases >> text=BB"); ok("a child added in another tab shows up here", true);
@@ -78,5 +78,12 @@ await p.click(".garden-tree >> nth=0"); ok("the full tree is still there", await
 await p.goto(`${URL}/#family`); await gate(p).catch(() => {}); await p.waitForSelector("text=Sam's week"); await audit(p, "family with two");
 await p.click("button:has-text(\"Delete Sam's data\")"); await p.click("button:has-text('Delete Sam')"); await p.waitForSelector("text=Hi, Mika!"); s = await saved(p);
 ok("only Sam is gone", s.here.child.nickname === "Mika" && !s.others.length);
+
+// 7. Offline after one visit, even pages nobody opened, and wifi that hangs
+const c3 = await b.newContext(); const o = await c3.newPage(); o.setDefaultTimeout(12000); await o.goto(`${URL}/#demo`); await o.waitForSelector(".jobs");
+await o.waitForFunction(async () => { const want = await fetch("/app-files.json").then((r) => r.json()); const kept = (await (await caches.open("tui-app-v1")).keys()).map((r) => new URL(r.url).pathname); return want.every((f) => kept.includes(f)); }); ok("one visit keeps the whole app", true);
+await c3.setOffline(true); await o.reload(); await o.goto(`${URL}/#therapist`); ok("pages never opened work offline", await o.waitForSelector("text=Caseload").then(() => true)); await c3.setOffline(false);
+await c3.route("**/*", () => {}); const t0 = Date.now(); await o.goto(`${URL}/?again`); await o.waitForSelector(".jobs"); ok("wifi that hangs doesn't stop it opening", Date.now() - t0 < 6000, `${Date.now() - t0} ms`);
+await c3.close();
 ok("no console errors", !errors.length, errors.slice(0, 4).join(" | "));
 console.log(bad ? `${bad} FAILED` : "ALL PASSED"); await b.close(); process.exit(bad ? 1 : 0);

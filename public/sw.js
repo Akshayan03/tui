@@ -12,9 +12,23 @@ self.addEventListener("activate", (e) => e.waitUntil((async () => {
   // The first visit loaded these before this file was in charge.
   const cache = await caches.open(APP);
   await cache.add("/").catch(() => {});
-  const page = await (await cache.match("/"))?.text() ?? "";
-  await Promise.all([...page.matchAll(/(?:src|href)="(\/[^"]+)"/g)].map((m) => cache.add(m[1]).catch(() => {})));
+  await keepApp();
 })()));
+
+/** Keeps every page of this version, including ones nobody has opened yet, and drops the last version's. */
+async function keepApp() {
+  const cache = await caches.open(APP);
+  const page = await (await cache.match("/"))?.text() ?? "";
+  const list = await fetch("/app-files.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  const files = [...new Set([...[...page.matchAll(/(?:src|href)="(\/[^"]+)"/g)].map((m) => m[1]), ...list])];
+  const kept = await Promise.all(files.map(async (f) => (await cache.match(f)) ? true : cache.add(f).then(() => true, () => false)));
+  // Only once the new version is safely here. Fonts and the listening engine keep their names between versions.
+  if (!list.length || kept.includes(false)) return;
+  for (const r of await cache.keys()) {
+    const { pathname } = new URL(r.url);
+    if (/^\/assets\/.+\.(js|css)$/.test(pathname) && !pathname.includes("transcribe.worker") && !files.includes(pathname)) await cache.delete(r);
+  }
+}
 
 /** Built files have their contents in their name, so a kept copy is never out of date. */
 async function keptFirst(request, name) {
@@ -26,18 +40,26 @@ async function keptFirst(request, name) {
   return fresh;
 }
 
-async function freshFirst(request) {
+/** Long enough for a slow connection, short enough that a child isn't left looking at nothing. */
+const PATIENCE = 3000;
+async function freshFirst(request, event) {
   const cache = await caches.open(APP);
-  const key = request.mode === "navigate" ? "/" : request;
-  try {
-    const fresh = await fetch(request);
-    if (fresh.ok) await cache.put(key, fresh.clone());
-    return fresh;
-  } catch (error) {
-    const kept = await cache.match(key);
-    if (kept) return kept;
-    throw error;
-  }
+  const page = request.mode === "navigate";
+  const key = page ? "/" : request;
+  const kept = await cache.match(key);
+  const before = page && kept ? await kept.clone().text() : null;
+  const fresh = fetch(request).then(async (r) => {
+    if (r.ok) {
+      await cache.put(key, r.clone());
+      if (before !== null && before !== (await r.clone().text())) event.waitUntil(keepApp());
+    }
+    return r;
+  });
+  if (!kept) return fresh;
+  event.waitUntil(fresh.catch(() => {}));
+  // Wifi that is connected but going nowhere never fails. It just hangs.
+  const late = new Promise((r) => setTimeout(r, PATIENCE, kept));
+  return Promise.race([fresh.catch(() => kept), late]);
 }
 
 self.addEventListener("fetch", (e) => {
@@ -45,5 +67,5 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api")) return;
   if (url.pathname.startsWith("/models/")) return e.respondWith(keptFirst(e.request, MODEL));
   if (url.pathname.startsWith("/assets/")) return e.respondWith(keptFirst(e.request, APP));
-  e.respondWith(freshFirst(e.request));
+  e.respondWith(freshFirst(e.request, e));
 });

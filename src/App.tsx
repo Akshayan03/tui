@@ -1,28 +1,33 @@
-import { Component, useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { askAiStatus } from "./logic/client";
 import { getCases } from "./logic/caseload";
 import { expireClips } from "./logic/clips";
 import { askToKeep } from "./logic/keep";
 import { isSample, tidy, useApp, useKids } from "./logic/store";
 import type { AppState } from "./logic/types";
-import { Check } from "./screens/Check";
-import { Family } from "./screens/Family";
 import { Guess } from "./screens/Guess";
 import { Home } from "./screens/Home";
 import { HomeworkIn, ReportIn } from "./screens/Incoming";
-import { MyTalk } from "./screens/MyTalk";
 import { Practice } from "./screens/Practice";
 import { Privacy } from "./screens/Privacy";
 import { Setup } from "./screens/Setup";
-import { Study } from "./screens/Study";
-import { Talk } from "./screens/Talk";
-import { Therapist } from "./screens/Therapist";
 import { TreePage } from "./screens/TreePage";
 import { WarmUp } from "./screens/WarmUp";
 import { asksWho, Who } from "./screens/Who";
 import { go, GrownUpGate } from "./ui/bits";
 import { DemoBar, openDemo } from "./ui/DemoBar";
 import { Tui } from "./ui/Tui";
+
+// Pages the first screen doesn't need. They load on their own a moment later, so opening one is still instant.
+const LATER = {
+  Check: () => import("./screens/Check").then((m) => ({ default: m.Check })),
+  Family: () => import("./screens/Family").then((m) => ({ default: m.Family })),
+  MyTalk: () => import("./screens/MyTalk").then((m) => ({ default: m.MyTalk })),
+  Study: () => import("./screens/Study").then((m) => ({ default: m.Study })),
+  Talk: () => import("./screens/Talk").then((m) => ({ default: m.Talk })),
+  Therapist: () => import("./screens/Therapist").then((m) => ({ default: m.Therapist })),
+};
+const Check = lazy(LATER.Check), Family = lazy(LATER.Family), MyTalk = lazy(LATER.MyTalk), Study = lazy(LATER.Study), Talk = lazy(LATER.Talk), Therapist = lazy(LATER.Therapist);
 
 const view = () => location.hash.slice(1) || "home";
 const TITLES: Record<string, string> = { practice: "Sound practice", guess: "Guess Game", talk: "Talk Time", mytalk: "My Talk", tree: "Your tree", family: "Family", therapist: "Therapist", check: "Speech check", warmup: "Warm up", privacy: "Privacy", study: "Scoring study", who: "Who's playing?", new: "Add a child" };
@@ -64,6 +69,8 @@ function Screens() {
     void askAiStatus();
     tidy(Date.now());
     void expireClips(Date.now()).catch(() => {});
+    const early = setTimeout(() => Object.values(LATER).forEach((load) => void load().catch(() => {})), 1200);
+    return () => clearTimeout(early);
   }, []);
 
   const worthKeeping = (app.child !== null && !isSample(app)) || getCases().some((c) => !c.sample);
@@ -83,7 +90,7 @@ function Screens() {
     }
     started.current = true;
   }, [page]);
-  return <><Page key={app.kid} page={page} arg={arg} app={app} /><DemoBar at={at} /></>;
+  return <><Suspense fallback={<main aria-busy="true" />}><Page key={app.kid} page={page} arg={arg} app={app} /></Suspense><DemoBar at={at} /></>;
 }
 
 function OpenDemo() {
