@@ -87,9 +87,10 @@ export function SoundPicker({ value, set }: { value: Sound[]; set: (v: Sound[]) 
     const boxes = (
       <div className="sound-list">
         {g.sounds.map((s) => (
-          <label key={s} className="check">
-            <input type="checkbox" checked={value.includes(s)} onChange={(e) => set(e.target.checked ? [...value, s] : value.filter((x) => x !== s))} />
-            <span><strong>{INFO[s].label}</strong> <span className="muted">{INFO[s].example}</span></span>
+          <label key={s} className="sound-tile">
+            <input type="checkbox" className="sr" checked={value.includes(s)} onChange={(e) => set(e.target.checked ? [...value, s] : value.filter((x) => x !== s))} />
+            <strong className={INFO[s].label.length > 3 ? "long" : ""}>{INFO[s].label}</strong> <span>{INFO[s].example}</span>
+            {value.includes(s) && <span className="tile-tick"><Icon name="check" size={16} /></span>}
           </label>
         ))}
       </div>

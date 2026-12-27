@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { tell } from "../audio/tell";
 import type { Recording } from "../audio/recorder";
 import { prepareListening, weigh } from "../audio/transcribe";
 import { hush, speak } from "../audio/voice";
@@ -47,6 +48,12 @@ export function Check() {
   const takes = useRef(new Map<string, Take>());
   const [words, setWords] = useState<CheckedWord[]>([]);
   const [result, setResult] = useState<CheckResult | null>(null);
+
+  useEffect(() => {
+    if (step === "hello") tell("Let's play copycat! Tui says something. You say it back, your own way.");
+    if (step === "handover") tell("You did it! Now find your grown-up.", "flower");
+    return hush;
+  }, [step]);
 
   if (step === "hello")
     return (

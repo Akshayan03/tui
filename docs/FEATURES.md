@@ -22,6 +22,7 @@ None of this is evidence that *Tui itself* works. That needs a pilot with real c
 | **The picture agrees with the score.** The cloud touches Tui only when the score hears an R, then the picture stays on the child's best moment | Before, an "ee" vowel also closed the gap, so "wee" could end looking like a hit | Found by watching the screen. A regression would teach the wrong sound | Tested here |
 | **Guess Game.** The child says a secret word. A grown-up who can't see it picks between two, such as "key" and "tea" | Software can't judge most sounds, and a parent who knows the word hears what they expect | Word pairs are among the most studied approaches for sound patterns ([Storkel, 2022](https://pubs.asha.org/doi/10.1044/2022_LSHSS-21-00105)). Playing it at home with a listener who can't see the word is our version, and we found no trial of that | Judgment |
 | **▶ Me, ▶ Tui** | Children judge a recording better than they judge themselves mid-word | Common practice | Judgment |
+| **New words every round,** and one that didn't come out gets another go | Every visit used to open with the same four words. Now the ones that have waited longest come first, and a missed one comes back second in line, so a round never starts with a hard one | Practicing a mix, and coming back to it later, follows from the motor learning principles above. The exact order is ours | Judgment |
 | **Stops at 80 tries or 15 minutes** | Enough practice to matter, without a battle at home | 75 to 100 tries a session is one recommendation ([brief](https://www.pearsonassessments.com/content/dam/school/global/clinical/us/assets/ebp-briefs/ebp-v15a3.pdf)). The time limit is ours | Some |
 | **Every English consonant,** plus blends ("spoon"), word endings ("dog") and long words ("banana") | Children struggle with far more than R and S | 27 targets, each with its own words and how-to cue | Judgment |
 | **Only R and S are scored by the app.** For the rest, an adult listens and taps | We found no measurement reliable enough to score them, and a wrong "well done" does harm | Honest limit | Judgment |
@@ -31,7 +32,8 @@ None of this is evidence that *Tui itself* works. That needs a pilot with real c
 
 | Feature | What problem it solves | Evidence | Strength |
 |---|---|---|---|
-| **Tui's tree.** A finished round opens a flower, and every third brings a visitor | Home practice "zaps your motivation", as one parent told researchers ([2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12083514)). The same study lists visible, step-by-step rewards among the things that help | Games raised motivation across 27 studies ([review](https://pmc.ncbi.nlm.nih.gov/articles/PMC9061057)). Failing in front of a game hurt it | Some |
+| **Tui's tree.** A finished round opens a flower, every third brings a visitor, and a full tree starts the next: 4 kinds and 64 visitors, then old friends come back | Home practice "zaps your motivation", as one parent told researchers ([2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12083514)). The same study lists visible, step-by-step rewards among the things that help | Games raised motivation across 27 studies ([review](https://pmc.ncbi.nlm.nih.gov/articles/PMC9061057)). Failing in front of a game hurt it | Some |
+| **Tui reads aloud** to children under 8, unless a parent changes it | A 5-year-old can't read "Not a clear R yet." Good news also gets a soft chime. There is no sound for getting one wrong | Accessibility | Judgment |
 | **Flowers are for trying, never for being right** | A child with a hard sound would earn less, which is backwards | Follows from that review's warning about failure | Judgment |
 | **Flowers never fall, and six is the most a day** | A streak punishes a sick day and pushes a tired child to go on | Our choice. Canada's children's code warns against using streaks to collect data | Judgment |
 | **Comfort settings:** bigger text, calm screen, stronger contrast | Some children can't use a small, busy screen | WCAG 2.2 AA | Some |
@@ -42,6 +44,7 @@ A child repeats 24 short sentences after Tui, then talks freely about something 
 
 | Feature | What problem it solves | Evidence | Strength |
 |---|---|---|---|
+| **It can wait.** "Do this later" leaves it on the home page as Copycat | Eight minutes before seeing anything is a lot to ask of a parent who is only looking | Our choice | Judgment |
 | **Repeat after me** | Free talk may never include the sound you need to hear | Repeated sentences were a valid, quick alternative to conversation in 21 children with speech delay ([study](https://pubs.asha.org/doi/10.1044/1058-0360%282004/007%29)). Single words can pick up more errors ([74 preschoolers](https://pubs.asha.org/doi/10.1044/2021_JSLHR-20-00172)), so a clear check doesn't rule out a problem | Some |
 | **23 named patterns,** such as W for R, TH for S, T for K, B for V, "poon" for "spoon" or "nana" for "banana" | "Unclear speech" isn't something you can practice. "R comes out as W" is | W for R or L, T for K, D for G, P for F, T for S, and dropped sounds or beats are on [ASHA's list](https://www.asha.org/practice-portal/clinical-topics/articulation-and-phonology/selected-phonological-patterns/), with the ages they usually go. The rest use the age each sound is expected by. A slushy S and "soo" for "zoo" are picked by ear, because the software can't tell them apart | Some |
 | **A pattern needs two words** | Anyone can slip once. One word counts only if the family was already worried about that sound | Our rule | Judgment |
@@ -129,6 +132,9 @@ Parents tick what they notice, in plain words. Tui never names a condition as fa
 | **Word packs by interest** | A child who loves robots will say "robot" 80 times | AI writes them, code removes any word that could confuse scoring, and the therapist approves each one | Judgment |
 | **Note draft** | Too much non-therapy work is therapists' top reported barrier, named by 28% ([ASHA](https://www.asha.org/siteassets/surveys/2026-schools-survey-slp-caseload.pdf)) | Can't be approved until the clinician fills in the parts only they know | Some |
 | **Backups locked with a password** | Everything lives on one device, and Safari can clear a site after a week without a visit ([WebKit](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)). Not syncing between devices is also a common complaint about other apps | AES-256, with the key made from the password on the device. Nobody can reset it | Tested here |
+| **Brothers and sisters on one device,** each with their own sounds, homework, tree and voice | A second child's homework used to replace the first one's. A therapist's code now knows which child it belongs to | Found in review | Tested here |
+| **Hear it then and now.** The first and latest recording of one word | Parents live with the change and stop hearing it. The word is picked by how far apart the recordings are, never by score. Only if the family keeps recordings, and only within their 30 days | | Judgment |
+| **Two tabs can't undo each other** | A report link opens a new tab. A child added there used to vanish when the first tab saved | Found in our own testing | Tested here |
 | **Reminders in the family's own calendar** | Practice gets forgotten more often than refused | Routines are among the things that help home practice ([2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12083514)). The entry says "Tui time" and nothing about the child | Some |
 | **Scoring study** | "Does it work on children?" is the question that decides whether Tui should exist | Two therapists judge recordings blind, and the page compares all three. It won't draw a conclusion from fewer than 10 children, or when the likely range is too wide ([pilot guide](PILOT.md)) | Standard method, not run yet |
 | **Message to the child** | Keeps the real relationship in view | | Judgment |
@@ -160,9 +166,10 @@ A parent makes two separate choices: AI may talk with the child, and AI may writ
 
 ## What was tested
 
-- **207 automated tests** cover scoring, the microphone, practice rules, the speech check and plan, privacy, backups, the study's arithmetic, what Tui may say to a child, AI requests and AI failures. They pass.
+- **225 automated tests** cover scoring, the microphone, practice rules, two open tabs, more than one child, the speech check and plan, privacy, backups, the study's arithmetic, what Tui may say to a child, AI requests and AI failures. They pass.
 - **Safari's engine** on macOS 27, on 26 December 2026: setup, homework, warm-up, a clear R, a W, the live picture, encryption, the report and the demo. **That is not an iPad.** The microphone was a computer voice, and nobody has tried a real one.
 - **Full run in Chrome** on 22 December 2026: a therapist makes homework, a second browser opens the link, sets up a child, warms up, practices and sends a report, and the first browser files it under the right child. The QR code was read back by a decoder. Practice opened with the network off, nothing was sent to another company, and silence wasn't counted as a try. A computer voice was fed in as an audio stream. **A physical microphone wasn't tested in this round.**
+- **Brothers and sisters, two tabs, offline and bad wifi** in Chrome on 27 December 2026: homework for a second child leaves the first alone, two tabs keep each other's work, pages nobody has opened work offline after one visit, and Tui opens in about three seconds when the wifi is connected but going nowhere.
 - **Automated accessibility checks** (axe, WCAG 2.2 AA) found nothing on 12 screens. That isn't an audit.
 - **Computer voice benchmark** (`npm run bench`, macOS only). Seven voices, each at normal and raised pitch:
 
@@ -187,7 +194,7 @@ The S result needs care. Two natural-sounding voices scored 36 out of 40, with t
 ## Known limits of the prototype
 
 1. The speech check has never heard a real child. It can miss a problem, only a person can pick out a slushy S, and a clear result doesn't mean everything is fine. It doesn't listen for W, Y, B, D or ZH, and it can't detect stuttering, apraxia, voice or language problems. Those come only from what a parent ticks.
-2. No accounts. The child, family and therapist pages share one device, protected only by a multiplication question. **A parent could open the therapist page and see a safety flag.** Separate logins are required before any real use.
+2. No accounts. The child, family and therapist pages share one device, protected only by a multiplication question. Children sharing it can open each other's practice. **A parent could open the therapist page and see a safety flag.** Separate logins are required before any real use.
 3. The parent checkbox isn't verified consent under COPPA.
 4. Live AI has barely been checked. One summary and one word pack came back well through `claude-cli`. No live Talk Time conversation has been tried, and the billed API hasn't been called.
 5. Taking personal details out of a child's words is done with patterns. It misses some, so the parent's choice says so.

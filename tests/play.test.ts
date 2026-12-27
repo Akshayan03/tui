@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { scoreR } from "../src/engine/score";
 import { Mic } from "../src/audio/recorder";
-import { byDay, deal } from "../src/logic/chain";
+import { byDay, deal, thenAndNow } from "../src/logic/chain";
 import { CONTENT } from "../src/logic/content";
 import { demoSay, demoVoice } from "../src/logic/demo";
 import { dealTurns, PAIRS, tally, TURNS, type Turn } from "../src/logic/pairs";
@@ -141,5 +141,19 @@ describe("the words in a round", () => {
     expect(round([{ ...said("a")[0], level: 3 }, { ...said("b")[0], sound: "s" }, ...said("c", "close")])).toBe("abcd");
     expect(deal([{ text: "rrr" }], said("a", "not-yet"), "r", 2)).toEqual([{ text: "rrr" }]);
     expect(deal(items, said("abcdefgh", "not-yet"), "r", 2)).toHaveLength(8);
+  });
+});
+
+describe("then and now", () => {
+  const D = 86_400_000;
+  const clip = (text: string, day: number, more: Partial<Trial> = {}): Trial => ({ id: `${text}${day}`, t: day * D, sound: "r", level: 2, text, verdict: "yes", decidedBy: "engine", hasClip: true, ...more });
+  it("plays one word's first and latest recording, however they were scored", () => {
+    const pair = thenAndNow([clip("rose", 1), clip("rain", 2), clip("rain", 9), clip("rose", 12), clip("rose", 20, { verdict: "not-yet" })]);
+    expect(pair?.map((t) => t.id)).toEqual(["rose1", "rose20"]);
+  });
+  it("waits until there is something to hear", () => {
+    expect(thenAndNow([])).toBeNull();
+    expect(thenAndNow([clip("rose", 1), clip("rose", 4)])).toBeNull();
+    expect(thenAndNow([clip("rose", 1, { hasClip: false }), clip("rose", 20)])).toBeNull();
   });
 });

@@ -43,7 +43,7 @@ More children beats more tries. Tui needs at least 10 children and 100 recording
 
 ### Record
 
-1. On the family's or clinic's own device, set the child up and turn on **Keep recordings for our therapist**.
+1. On the family's or clinic's own device, set the child up and turn on **Keep recordings**.
 2. Do the warm-up, then three or four rounds of R or S. That's 12 to 16 tries. Use one good microphone for everyone if you can.
 3. Open **Therapist**, then the child. Under **Check Tui's ear**, open **Save the recordings for a scoring study**. Use the same password for every child.
 4. Do this within 30 days, because Tui deletes recordings after that.

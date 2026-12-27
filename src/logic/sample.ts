@@ -42,7 +42,7 @@ export function sampleState(now: number): Partial<AppState> {
   const plan: [number, number, Level][] = [[20, 0.3, 0], [18, 0.45, 0], [15, 0.62, 0], [13, 0.8, 0], [11, 0.35, 1], [8, 0.5, 1], [6, 0.58, 1], [4, 0.66, 1], [2, 0.72, 1], [1, 0.78, 1]];
   for (const [d, c, l] of plan) add(d, "r", l, c, l === 0 ? ["rrr"] : ["ray", "rye", "row", "roo"]);
   for (const [d, c] of [[11, 0.45], [8, 0.55], [6, 0.7], [4, 0.76], [2, 0.84]] as const) add(d, "k", 2, c, ["cat", "cup", "key", "cow"], 16);
-  const child: Child = { nickname: "Mika", age: 7, sounds: ["r", "k"], needs: ["stutter"], interests: "robots and frogs", hasTherapist: true };
+  const child: Child = { nickname: "Mika", aloud: false, age: 7, sounds: ["r", "k"], needs: ["stutter"], interests: "robots and frogs", hasTherapist: true };
   const heard: Record<string, string> = { rabbit: "wabbit", robot: "wobot", cat: "tat", cup: "tup" };
   const checked: CheckedWord[] = SENTENCES.flatMap((s) => s.targets.map((t) => ({ sentence: s.id, word: t.word, suggested: t.word === "cup" ? "unsure" : (heard[t.word] ?? "clear"), heard: heard[t.word] ?? "clear" })));
   const talk = { understood: "most" as const, goals: ["join", "wants"], otherLanguage: false };

@@ -41,8 +41,8 @@ await f.goto(URL); await f.screenshot({ path: `${T}/k-welcome.png` });
 await f.click("text=I have a homework link or a backup"); await audit(f, "welcome, opened");
 await f.fill(".bring form input >> nth=0", "hello"); await f.click(".bring form .btn >> nth=0"); ok("junk homework is explained", await f.isVisible("text=There is no complete homework in that"));
 await f.fill(".bring form input >> nth=0", `This week: ${URL}/#homework=${hw} see you!`); await f.click(".bring form .btn >> nth=0");
-await f.waitForSelector("text=Homework from your therapist"); await f.click("text=Set up Tui with this"); await f.fill("input[maxlength='24']", "Robin"); await f.click("text=Continue"); await f.waitForSelector("text=Where to start"); await f.click("text=Continue");
-await f.check("text=Keep recordings for our therapist"); await f.check("text=I am this child's parent"); await f.click("button:has-text('Start')"); await f.waitForSelector(".jobs"); ok("pasted homework sets Tui up", await f.isVisible("text=Go Robin!"));
+await f.waitForSelector("text=Homework from your therapist"); await f.click("text=Set up Tui with this"); await f.fill("input[maxlength='24']", "Robin"); await f.click("text=Continue"); await f.waitForSelector("text=Anything else you notice?"); await f.click("text=Continue");
+await f.check("text=Keep recordings"); await f.check("text=I am this child's parent"); await f.click("button:has-text('Start')"); await f.waitForSelector(".jobs"); ok("pasted homework sets Tui up", await f.isVisible("text=Go Robin!"));
 await f.goto(`${URL}/#warmup`); await f.click("text=My turn"); await f.waitForSelector("text=Now Tui knows your voice");
 await f.goto(`${URL}/#practice/r`);
 // The device takes the microphone away in the middle of a try
@@ -68,6 +68,10 @@ await f.goto(`${URL}/#family`); await gate(f).catch(() => {}); await f.click("te
 { const box = f.locator("details:has-text('Remind us')"); const [d] = await Promise.all([f.waitForEvent("download"), box.getByRole("button", { name: "Add to calendar" }).click()]); await d.saveAs(`${T}/tui-time.ics`); await box.screenshot({ path: `${T}/k-remind.png` }); const ics = readFileSync(`${T}/tui-time.ics`, "utf8"); ok("reminder has the chosen days and no name", /BYDAY=MO,WE;COUNT=20/.test(ics) && /T171500/.test(ics) && !ics.includes("Robin"), d.suggestedFilename()); }
 // Family backup, opened on a new device
 await f.waitForSelector("text=Keep it safe"); await audit(f, "family");
+// The same word three weeks apart
+await f.evaluate(() => { const x = JSON.parse(localStorage["hoomi-v1"]); x.trials[0] = { ...x.trials[0], t: x.trials[0].t - 21 * 864e5 }; x.trials[3] = { ...x.trials[3], text: x.trials[0].text }; localStorage["hoomi-v1"] = JSON.stringify(x); });
+await f.reload(); await f.waitForSelector(".then-now"); ok("a parent can hear then and now", (await f.locator(".then-now .chip").count()) === 2); await f.locator(".then-now .chip").first().click(); await f.waitForTimeout(400); ok("and both recordings are there", !(await f.isVisible("text=That recording is gone")));
+await f.locator(".then-now").screenshot({ path: `${T}/k-then-now.png` });
 await f.locator("section", { hasText: "Keep it safe" }).last().screenshot({ path: `${T}/k-safe.png` });
 ok("backup saves", (await save(f, "section:has(h2:text('Keep it safe'))", "backup.json")).startsWith("tui-backup-"));
 ok("says it saved", await f.isVisible("text=Keep the password safe"));

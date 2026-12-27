@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { speak } from "../audio/voice";
+import { useEffect, useState } from "react";
+import { tell } from "../audio/tell";
+import { hush, speak } from "../audio/voice";
 import { neutralF3, shCentroid } from "../engine/score";
 import { getState, update } from "../logic/store";
 import { Back, go } from "../ui/bits";
@@ -16,8 +17,17 @@ export function WarmUp({ onDone }: { onDone?: () => void }) {
   const [misses, setMisses] = useState(0);
   const needsSh = onDone !== undefined || (getState().child?.sounds.includes("s") ?? true);
 
+  useEffect(() => {
+    tell(step === "uh" ? "Say uhhhh. Say it long, like you are thinking." : step === "sh" ? "Now say shh. Say it long, like the baby is asleep." : "Now Tui knows your voice.", step === "done" ? "good" : undefined);
+    return hush;
+  }, [step]);
+  useEffect(() => {
+    if (note) tell(note);
+  }, [note]);
+
   const listen = async () => {
     if (listening) return stop();
+    hush();
     setListening(true);
     setNote("");
     const rec = await record({ maxSeconds: 3, pause: 0.6 });

@@ -61,8 +61,9 @@ func ok(_ name: String, _ pass: Bool, _ more: String = "") { if !pass { failed +
   await r.shot("welcome")
   await r.check("sets up a child", """
     await tap('Set up for my child'); await until(() => document.querySelector("input[maxlength='24']")); type("input[maxlength='24']", 'Robin');
-    find('clear R', 'label')?.click(); const r = [...document.querySelectorAll('.sound-list label')]; if (!document.querySelector('.sound-list input:checked')) r[0].querySelector('input').click();
-    await tap('They already see a speech therapist'); await tap('Continue'); await until(() => find('Where to start')); await tap('Continue'); await tap("I am this child's parent"); await tap('Start');
+    await tap('They already see a speech therapist'); await tap('Continue'); await until(() => document.querySelector('.sound-list input'));
+    document.querySelector('.sound-list input').click(); await tap('Continue'); await until(() => find('Anything else you notice?')); await tap('Continue');
+    await until(() => find('Your choices')); await tap("I am this child's parent"); await tap('Start');
     await until(() => !find('Your choices')); return true;
     """)
   await r.check("homework link opens", """

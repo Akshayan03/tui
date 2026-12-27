@@ -21,7 +21,7 @@ export function Privacy({ back = () => go("home") }: { back?: () => void }) {
           <li><strong>Nickname, animal, age, interests, chosen sounds</strong> and what you told us you notice about their speech, to set up practice.</li>
           <li><strong>Practice and speech check results</strong>, for {KEEP_DAYS} days. The latest speech check stays as long as you use Tui, because the plan is built on it.</li>
           <li><strong>Two measurements of your child's voice</strong> from the warm-up, so scoring fits their voice. They are averages used for scoring and are never used to recognize who is speaking.</li>
-          <li><strong>Recordings</strong>, only if you turn them on, for {CLIP_DAYS} days. Otherwise sound is scored in memory and thrown away.</li>
+          <li><strong>Recordings</strong>, only if you turn them on, for {CLIP_DAYS} days, so you can hear the change and your therapist can check Tui's scoring. Otherwise sound is scored in memory and thrown away.</li>
           <li><strong>A note of worrying words</strong> from Talk Time, on the Therapist page, until someone marks it followed up or {KEEP_DAYS} days pass.</li>
         </ul>
         <p>Old items are removed the next time Tui is opened after their time is up. Anyone who can use this device can open Tui. Some browsers clear sites that haven't been opened for a while.</p>

@@ -77,6 +77,17 @@ export function doneForToday(trials: Trial[], now: number): boolean {
   return today.length >= DAILY_TRIALS || activeMinutes(today) >= DAILY_MINUTES;
 }
 
+/** How far apart two recordings must be before hearing them side by side means anything. */
+const APART = 5 * 86_400_000;
+/** The first and latest recording of one word, whichever word has been said over the longest stretch. Never picked by score. */
+export function thenAndNow(trials: Trial[]): [Trial, Trial] | null {
+  const spans = new Map<string, [Trial, Trial]>();
+  for (const t of trials) if (t.hasClip) spans.set(t.text, [spans.get(t.text)?.[0] ?? t, t]);
+  const gap = ([a, b]: [Trial, Trial]) => b.t - a.t;
+  const best = [...spans.values()].sort((a, b) => gap(b) - gap(a) || b[1].t - a[1].t)[0];
+  return best && gap(best) >= APART ? best : null;
+}
+
 export interface Accuracy {
   right: number;
   decided: number;

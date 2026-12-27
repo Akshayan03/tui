@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { readsAloud } from "../audio/tell";
-import { byDay } from "../logic/chain";
+import { byDay, thenAndNow } from "../logic/chain";
+import { playClip } from "../logic/clips";
 import { getSummary, useAiReady } from "../logic/client";
 import { noteBackup } from "../logic/backup";
 import type { TextReply } from "../logic/api";
@@ -13,7 +14,7 @@ import { builtInSummary, weeklyStats } from "../logic/summaries";
 import { ladderFor, NEEDS } from "../logic/needs";
 import { guessScore, makeReport, newCode, reportLink } from "../logic/share";
 import { week } from "../logic/tree";
-import { SOUND_LABEL } from "../logic/types";
+import { SOUND_LABEL, type Trial } from "../logic/types";
 import { KeepHint, OpenBackup, PasteHomework, SaveBackup } from "../ui/Backup";
 import { ComfortPicker } from "../ui/ComfortPicker";
 import { Icon } from "../ui/Icon";
@@ -83,6 +84,7 @@ export function Family() {
               <article key={s} className="stack sound-card">
                 <Journey sound={s} level={app.levels[s]} percent={x.percent} decided={x.decided} guess={guessScore(app.guesses, s, now)}
                   waiting={readiness(s, child.age) === "wait" && !child.hasTherapist ? EXPECTED_BY[s] : null} />
+                <ThenAndNow trials={app.trials.filter((t) => t.sound === s)} />
                 <p><strong>How it's made:</strong> {CUES[s].how}</p>
                 <details>
                   <summary>Day by day</summary>
@@ -188,7 +190,7 @@ export function Family() {
           <Toggle on={permissions.keepClips} set={(v) => {
             update(() => ({ permissions: { ...permissions, keepClips: v } }));
             if (!v) void deleteMyClips().then(() => update((s) => ({ trials: s.trials.map((t) => (t.hasClip ? { ...t, hasClip: false } : t)) })));
-          }} title="Keep recordings for our therapist">On this device, for 30 days. Turning this off deletes them now.</Toggle>
+          }} title="Keep recordings">On this device, for 30 days, for you and your therapist. Turning this off deletes them now.</Toggle>
           <AiChoices value={permissions} set={(v) => update(() => ({ permissions: { ...permissions, ...v } }))} />
           {confirming ? (
             <div className="notice">
@@ -204,5 +206,19 @@ export function Family() {
         </div>
       </section>
     </main>
+  );
+}
+
+/** The same word weeks apart. No score beside it: a parent can hear for themselves. */
+function ThenAndNow({ trials }: { trials: Trial[] }) {
+  const [missing, setMissing] = useState(false);
+  const pair = thenAndNow(trials);
+  if (!pair) return null;
+  return (
+    <div className="then-now" role="group" aria-label={`Hear “${pair[0].text}” then and now`}>
+      <strong>Hear “{pair[0].text}”</strong>
+      {pair.map((t) => <button key={t.id} className="chip" onClick={() => void playClip(t.id).then((ok) => setMissing(!ok))}><Icon name="play" size={18} /> {day(t.t)}</button>)}
+      {missing && <span className="muted" role="status">That recording is gone.</span>}
+    </div>
   );
 }

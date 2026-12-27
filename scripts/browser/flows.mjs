@@ -48,7 +48,7 @@ const family = async (wav) => {
 let [c, p] = await family("uh");
 await p.goto(link); await p.waitForSelector("text=Homework from your therapist"); await p.screenshot({ path: `${T}/f-incoming.png` });
 await p.click("text=Set up Tui with this"); ok("link leaves the address bar", !(await p.evaluate(() => location.href)).includes("homework="));
-await p.fill("input[maxlength='24']", "Robin"); await p.click("text=Continue"); await p.waitForSelector("text=Where to start"); await p.click("text=Continue");
+await p.fill("input[maxlength='24']", "Robin"); await p.click("text=Continue"); await p.waitForSelector("text=Anything else you notice?"); await p.click("text=Continue");
 await p.waitForSelector("text=Your choices"); await p.check("text=I am this child's parent"); await p.click("button:has-text('Start')");
 await p.waitForSelector(".jobs, .kid"); await p.screenshot({ path: `${T}/f-home.png` });
 ok("home shows the therapist's note", await p.isVisible("text=Great growling"));

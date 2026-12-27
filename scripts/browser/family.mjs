@@ -29,14 +29,15 @@ await c.addInitScript((data) => {
 }, readFileSync(`${T}/ree.wav`).toString("base64"));
 const page = async (n) => { const p = await c.newPage(); p.setDefaultTimeout(12000); p.on("console", (m) => m.type() === "error" && errors.push(`${n}: ${m.text()}`)); p.on("pageerror", (e) => errors.push(`${n}: ${e.message}`)); return p; };
 const p = await page("family");
+const steps = [];
 const setUp = async (name, age) => {
-  await p.fill("input[maxlength='24']", name); await p.selectOption("select", String(age)); await p.click("text=Continue"); await p.waitForSelector("text=Where to start"); await p.click("text=Continue");
+  await p.fill("input[maxlength='24']", name); await p.selectOption("select", String(age)); await p.click("text=Continue"); while (!(await p.isVisible("text=Your choices"))) { steps.push(await p.textContent("h1")); await p.click("text=Continue"); await p.waitForTimeout(60); }
   await p.check("text=I am this child's parent"); await p.click("button:has-text('Start')");
 };
 
 // 1. A parent with no therapist looks around first
 await p.goto(URL); await p.click("text=Set up for my child"); await setUp("Mika", 7);
-await p.waitForSelector("text=Let's play copycat!"); await p.click("text=Do this later"); await p.waitForSelector(".jobs");
+ok("setup asks one thing at a time", steps.join() === "Any tricky sounds?,Anything else you notice?", steps.join()); await p.waitForSelector("text=Let's play copycat!"); await p.click("text=Do this later"); await p.waitForSelector(".jobs");
 ok("the speech check can wait, and stays on the home page", await p.isVisible("text=Copycat"));
 await p.click("text=Copycat"); await p.waitForSelector("text=Let's play copycat!"); await p.click(".back"); await p.waitForSelector(".jobs");
 ok("one child sees no switcher", (await p.locator(".me").count()) === 0);
