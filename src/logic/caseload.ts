@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { z } from "zod";
 import { HomeworkSchema, ReportSchema, statsFrom, type Homework, type Report } from "./share";
 import type { CaseRow } from "./sample";
+import { onOtherTab, Slot } from "./slot";
 import { LEVEL_NAMES, SOUND_LABEL, type Level, type NoteRecord, type Sound } from "./types";
 
 /** One child on a therapist's own device. Initials are enough: nothing here needs a full name. */
@@ -28,39 +29,37 @@ const KEY = "tui-caseload-v1";
 /** A report per week for a school year. */
 const KEEP = 40;
 
-function read(): Case[] {
+const slot = new Slot<Case[]>(KEY, (raw) => {
   try {
-    const parsed = JSON.parse(localStorage.getItem(KEY) ?? "null") as { version: 1; cases: Case[] } | null;
+    const parsed = JSON.parse(raw ?? "null") as { version: 1; cases: Case[] } | null;
     return parsed?.version === 1 && Array.isArray(parsed.cases) ? parsed.cases : [];
   } catch {
     return [];
   }
-}
-
-let cases = read();
+}, (cases) => ({ version: 1, cases }));
 const listeners = new Set<() => void>();
-export const getCases = () => cases;
+const tell = () => listeners.forEach((f) => f());
+onOtherTab(tell);
+export const getCases = () => slot.value;
 
-function set(next: Case[]) {
-  cases = next;
-  try {
-    localStorage.setItem(KEY, JSON.stringify({ version: 1, cases }));
-  } catch {
-    // Storage full or blocked. The list still works for this visit.
-  }
-  listeners.forEach((f) => f());
+/** If storage is full or blocked, the list still works for this visit. */
+function set(change: (cases: Case[]) => Case[]) {
+  slot.sync();
+  slot.save(change(slot.value));
+  tell();
 }
 
 export const useCases = () => useSyncExternalStore((f) => (listeners.add(f), () => void listeners.delete(f)), getCases);
-export const addCase = (c: Case) => set([...cases, c]);
-export const updateCase = (id: string, change: Partial<Case>) => set(cases.map((c) => (c.id === id ? { ...c, ...change } : c)));
-export const removeCase = (id: string) => set(cases.filter((c) => c.id !== id));
+export const addCase = (c: Case) => set((cases) => [...cases, c]);
+export const updateCase = (id: string, change: Partial<Case>) => set((cases) => cases.map((c) => (c.id === id ? { ...c, ...change } : c)));
+export const removeCase = (id: string) => set((cases) => cases.filter((c) => c.id !== id));
 /** Demo rows live beside real ones only until the demo ends. */
-export const setSampleCases = (rows: Case[]) => set([...cases.filter((c) => !c.sample), ...rows]);
+export const setSampleCases = (rows: Case[]) => set((cases) => [...cases.filter((c) => !c.sample), ...rows]);
 
 /** Files a report under its child. Opening the same link twice changes nothing. Returns false if it belongs to nobody here. */
 export function fileReport(r: Report): boolean {
-  const c = cases.find((x) => x.id === r.id);
+  slot.sync();
+  const c = slot.value.find((x) => x.id === r.id);
   if (!c) return false;
   const reports = [...c.reports.filter((x) => x.t !== r.t), r].sort((a, b) => a.t - b.t).slice(-KEEP);
   updateCase(c.id, { reports });
@@ -71,7 +70,8 @@ const byKey = <T,>(items: T[], key: (x: T) => string | number) => [...new Map(it
 
 /** Adds a backup to what is here. Nothing is lost on either side, and opening the same backup twice changes nothing. */
 export function mergeCases(from: Case[]) {
-  const here = new Map(cases.map((c) => [c.id, c]));
+  slot.sync();
+  const here = new Map(slot.value.map((c) => [c.id, c]));
   for (const c of from) {
     const mine = here.get(c.id);
     if (!mine) {
@@ -85,7 +85,7 @@ export function mergeCases(from: Case[]) {
       notes: byKey([...(c.notes ?? []), ...(mine.notes ?? [])], (n) => n.id).sort((a, b) => a.t - b.t),
     });
   }
-  set([...here.values()]);
+  set(() => [...here.values()]);
 }
 
 const DAY = 86_400_000;

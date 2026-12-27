@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { tell } from "../audio/tell";
 import { hush, sayItem } from "../audio/voice";
 import type { Recording } from "../audio/recorder";
 import { qualityProblem, score, type Problem, type Verdict } from "../engine/score";
-import { applyMove, asksSelfRating, BLOCK, DAILY_TRIALS, doneForToday, isBlockDone, moveAfter, showsFeedback, trialsToday, type Move } from "../logic/chain";
+import { applyMove, asksSelfRating, BLOCK, DAILY_TRIALS, deal, doneForToday, isBlockDone, moveAfter, showsFeedback, trialsToday, type Move } from "../logic/chain";
 import { playRecording, saveClip } from "../logic/clips";
 import { CONTENT, CUES } from "../logic/content";
 import { demoSay } from "../logic/demo";
@@ -100,11 +101,7 @@ function Block({ sound, again }: { sound: Sound; again: () => void }) {
   const lastTry = useRef<Recording | null>(null);
   const byEngine = isScored(sound) && voice !== null && (sound === "r" || voice.shCentroid !== null);
 
-  const items = useMemo(() => {
-    const list = itemsFor(sound, level);
-    const start = (round * BLOCK) % list.length;
-    return [...list.slice(start), ...list.slice(0, start)];
-  }, [sound, level, round]);
+  const items = useMemo(() => deal(itemsFor(sound, level), getState().trials, sound, level), [sound, level, round]);
   const item = items[verdicts.length % items.length];
 
   useEffect(() => hush, []);
@@ -115,6 +112,18 @@ function Block({ sound, again }: { sound: Sound; again: () => void }) {
     heardModel.current = key;
     void sayItem(item);
   }, [phase, item, round, verdicts.length]);
+
+  // Everything a child has to act on is said as well as shown.
+  useEffect(() => {
+    if (phase.at === "ready" && phase.note) tell(phase.note);
+    if (phase.at === "rate") tell("What did you hear?");
+    if (phase.at === "feedback") {
+      const { sound: s, verdict } = phase.trial;
+      if (!phase.shown) tell("Got it.");
+      else if (verdict === "yes") tell(`Yes! That had ${heardAs(s)}.`, "good");
+      else tell(`Not ${heardAs(s)} yet. ${CUES[s].how}`);
+    }
+  }, [phase]);
 
   const settle = (trial: Trial) => {
     const next = [...verdicts, trial.verdict];
@@ -188,7 +197,7 @@ function Block({ sound, again }: { sound: Sound; again: () => void }) {
     }[phase.move];
     return (
       <main className="kid center">
-        <Reward before={phase.before} />
+        <Reward before={phase.before} say={text} />
         <h1>{text}</h1>
         <div className="row">
           <button

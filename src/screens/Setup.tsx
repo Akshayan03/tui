@@ -4,7 +4,8 @@ import { ladderFor, NEEDS } from "../logic/needs";
 import { howToKeep } from "../logic/keep";
 import { inWords } from "../logic/sounds";
 import { applyHomework } from "../logic/share";
-import { update } from "../logic/store";
+import { FACES, freeFace } from "../logic/faces";
+import { beginChild, update, useKids } from "../logic/store";
 import { SOUND_LABEL, type Child } from "../logic/types";
 import { KeepHint, OpenBackup, PasteHomework } from "../ui/Backup";
 import { AiChoices, go, NeedPicker, SoundPicker, Toggle, type AiUse } from "../ui/bits";
@@ -13,16 +14,34 @@ import { Icon } from "../ui/Icon";
 import { Tui } from "../ui/Tui";
 import { clearWaiting, waitingHomework } from "./Incoming";
 import { Privacy } from "./Privacy";
+import { answered } from "./Who";
 
-export function Setup() {
+/** `another` adds a brother or sister beside the children already here. */
+export function Setup({ another = false }: { another?: boolean }) {
+  const kids = useKids();
   const homework = waitingHomework();
-  const [step, setStep] = useState(homework ? 1 : 0);
-  const [child, setChild] = useState<Child>({ nickname: "", age: 7, sounds: homework?.sounds.map((x) => x.s) ?? [], needs: [], interests: "", hasTherapist: homework !== null });
+  const [step, setStep] = useState(homework || another ? 1 : 0);
+  const [child, setChild] = useState<Child>(() => ({ nickname: "", face: freeFace(kids), age: 7, sounds: homework?.sounds.map((x) => x.s) ?? [], needs: [], interests: "", hasTherapist: homework !== null }));
   const [flags, setFlags] = useState<Flags>(NO_FLAGS);
   const [keepClips, setKeepClips] = useState(false);
   const [ai, setAi] = useState<AiUse>({ aiTalk: false, aiWriting: false });
   const [guardian, setGuardian] = useState(false);
   const [reading, setReading] = useState(false);
+  const [full, setFull] = useState(false);
+  const start = () => {
+    if (!beginChild({ child, ladder: ladderFor(child.needs), permissions: { consentAt: Date.now(), keepClips, ...ai } })) return setFull(true);
+    if (homework) {
+      update((s) => applyHomework(s, homework));
+      clearWaiting();
+    }
+    answered();
+    go("home");
+  };
+  const leave = () => {
+    if (!another) return setStep(0);
+    clearWaiting();
+    go("home");
+  };
   const set = (c: Partial<Child>) => setChild((old) => ({ ...old, ...c }));
   const flag = (f: Partial<Flags>) => setFlags((old) => ({ ...old, ...f }));
 
@@ -56,6 +75,12 @@ export function Setup() {
         <h1>About your child</h1>
         <form className="stack" onSubmit={(e) => (e.preventDefault(), setStep(2))}>
           <label className="field">Nickname<input required maxLength={24} value={child.nickname} onChange={(e) => set({ nickname: e.target.value })} autoComplete="off" /><small className="muted">Stays on this device. A full name is not needed.</small></label>
+          {another && (
+            <fieldset>
+              <legend>Their animal</legend>
+              <div className="row faces-small">{FACES.map((f) => <button key={f} type="button" className="face-chip" aria-pressed={child.face === f} aria-label={`Animal ${f}`} onClick={() => set({ face: f })}>{f}</button>)}</div>
+            </fieldset>
+          )}
           <label className="field">Age
             <select value={child.age} onChange={(e) => set({ age: Number(e.target.value) })}>
               {Array.from({ length: 15 }, (_, i) => i + 4).map((a) => <option key={a} value={a}>{a}</option>)}
@@ -79,7 +104,7 @@ export function Setup() {
             <label className="check"><input type="checkbox" checked={flags.painOrStructure} onChange={(e) => flag({ painOrStructure: e.target.checked })} /><span>Pain, trouble swallowing, or a cleft palate</span></label>
           </fieldset>
           <label className="field">What do they love? (optional)<input maxLength={80} placeholder="robots, frogs, soccer" value={child.interests} onChange={(e) => set({ interests: e.target.value })} /></label>
-          <div className="row"><button className="btn">Continue</button><button type="button" className="btn quiet" onClick={() => setStep(0)}>Back</button></div>
+          <div className="row"><button className="btn">Continue</button><button type="button" className="btn quiet" onClick={leave}>{another ? "Cancel" : "Back"}</button></div>
         </form>
       </main>
     );
@@ -131,8 +156,9 @@ export function Setup() {
         {!homework && <p className="muted">Next is a speech check with your child, about eight minutes with a break. Sit with them somewhere quiet.</p>}
         <p><button type="button" className="link" onClick={() => setReading(true)}>What Tui keeps, and for how long</button></p>
         <label className="check"><input type="checkbox" checked={guardian} onChange={(e) => setGuardian(e.target.checked)} /><span>I am this child's parent or legal guardian and I agree to these choices.</span></label>
+        {full && <p className="error" role="alert">There isn't enough room on this device for another child.</p>}
         <div className="row">
-          <button className="btn" disabled={!guardian} onClick={() => (update(() => ({ child, ladder: ladderFor(child.needs), permissions: { consentAt: Date.now(), keepClips, ...ai } })), homework && (update((s) => applyHomework(s, homework)), clearWaiting()), go("home"))}>Start</button>
+          <button className="btn" disabled={!guardian} onClick={start}>Start</button>
           <button className="btn quiet" onClick={() => setStep(2)}>Back</button>
         </div>
       </div>

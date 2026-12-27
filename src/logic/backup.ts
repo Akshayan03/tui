@@ -8,7 +8,7 @@ import { SOUNDS } from "./sounds";
 import { StudySchema, type Study } from "./study";
 import type { AppState } from "./types";
 
-export type Contents = { kind: "family"; t: number; state: AppState } | { kind: "caseload"; t: number; cases: Case[] } | Study;
+export type Contents = { kind: "family"; t: number; state: AppState; others?: AppState[] } | { kind: "caseload"; t: number; cases: Case[] } | Study;
 
 export class BackupError extends Error {
   constructor(readonly reason: "not-a-backup" | "wrong-password") {
@@ -35,7 +35,7 @@ const FamilySchema = z.looseObject({
   tree: z.object({ flowers: z.number().int().min(0), day: z.string(), today: z.number() }),
 });
 const ContentsSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("family"), t: z.number(), state: FamilySchema }),
+  z.object({ kind: z.literal("family"), t: z.number(), state: FamilySchema, others: z.array(FamilySchema).max(20).optional() }),
   z.object({ kind: z.literal("caseload"), t: z.number(), cases: z.array(CaseSchema) }),
   StudySchema,
 ]);

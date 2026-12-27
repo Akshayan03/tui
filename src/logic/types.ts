@@ -63,6 +63,10 @@ export interface LadderStep {
 
 export interface Child {
   nickname: string;
+  /** The animal they tap to say it's their turn. */
+  face?: string;
+  /** Whether Tui reads the screen out. Unset, it depends on their age. */
+  aloud?: boolean;
   age: number;
   sounds: Sound[];
   /** What a parent notices beyond single sounds. */
@@ -100,6 +104,8 @@ export interface GuessRound {
 
 export interface AppState {
   version: 1;
+  /** Tells children on one device apart. Random, and never leaves it except in a backup. */
+  kid: string;
   child: Child | null;
   permissions: Permissions | null;
   voice: VoiceProfile | null;

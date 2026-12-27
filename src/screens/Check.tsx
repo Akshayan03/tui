@@ -7,7 +7,7 @@ import { buildPlan, combine, HALF, SENTENCES, suggest, swap, TALK_GOALS, type Ch
 import { getPlanText } from "../logic/client";
 import { playRecording, saveClip } from "../logic/clips";
 import { needsTime } from "../logic/needs";
-import { getState, newId, update, useApp } from "../logic/store";
+import { getState, newId, update, useApp, useKids } from "../logic/store";
 import { Back, go, GrownUpGate } from "../ui/bits";
 import { Tui } from "../ui/Tui";
 import { MicButton } from "../ui/MicButton";
@@ -41,6 +41,8 @@ type Step = "hello" | "voice" | "sentences" | "free" | "handover" | "review" | "
 export function Check() {
   const app = useApp();
   const child = app.child!;
+  const kids = useKids();
+  const skip = () => (update(() => ({ skippedCheck: true })), go("home"));
   const [step, setStep] = useState<Step>("hello");
   const takes = useRef(new Map<string, Take>());
   const [words, setWords] = useState<CheckedWord[]>([]);
@@ -49,14 +51,13 @@ export function Check() {
   if (step === "hello")
     return (
       <main className="kid center">
-        {app.checks.length > 0 && <Back />}
+        {app.checks.length > 0 || app.skippedCheck ? <Back /> : kids.length > 1 && <Back to="who" label="Who's playing?" />}
         <Tui mood="happy" size={200} />
         <h1>Let's play copycat!</h1>
         <p className="kid-lead">Tui says something. You say it back, your own way. There are no wrong answers.</p>
         <button className="btn big" onClick={() => { void prepareListening().catch(() => {}); setStep(app.voice ? "sentences" : "voice"); }}>I'm ready</button>
         <p className="kid-note">Grown-up: sit close, stay quiet, and don't correct anything. It takes about eight minutes, with a break in the middle where you can stop.</p>
-        {child.hasTherapist && app.checks.length === 0 && <button className="link" onClick={() => (update(() => ({ skippedCheck: true })), go("home"))}>Our therapist already chose the sounds</button>}
-        {!child.hasTherapist && app.checks.length === 0 && child.needs.includes("quiet") && <button className="link" onClick={() => (update(() => ({ skippedCheck: true })), go("home"))}>They'd rather not talk yet. Skip this for now</button>}
+        {app.checks.length === 0 && !app.skippedCheck && <button className="link" onClick={skip}>{child.hasTherapist ? "Our therapist already chose the sounds" : child.needs.includes("quiet") ? "They'd rather not talk yet. Skip this for now" : "Do this later"}</button>}
       </main>
     );
   if (step === "voice") return <WarmUp onDone={() => setStep("sentences")} />;

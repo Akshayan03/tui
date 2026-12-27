@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { tell } from "../audio/tell";
+import { hush } from "../audio/voice";
 import { CUES } from "../logic/content";
 import { dealTurns, hasPairs, tally, type Heard, type Turn, type Word } from "../logic/pairs";
 import { readiness } from "../logic/norms";
@@ -51,6 +53,14 @@ function Game({ sound }: { sound: Sound }) {
   const turn = turns[at];
   const secretIs: Heard = turn.secret === turn.target ? "target" : "other";
 
+  useEffect(() => hush, []);
+  // Never the secret itself: the grown-up is in the room.
+  useEffect(() => {
+    if (phase === "pass") tell(`${child.nickname}, it's a secret! Grown-up, look away.`);
+    if (phase === "secret") hush();
+    if (phase === "reveal") last === secretIs ? tell("It got through!", "good") : tell(last === "unsure" ? "That one was tricky to hear." : "Ooh, a mix-up!");
+  }, [phase, at]);
+
   const pick = (heard: Heard) => {
     setLast(heard);
     if (!again) setLog([...log, { turn, heard }]);
@@ -71,7 +81,7 @@ function Game({ sound }: { sound: Sound }) {
     const got = log.filter((x) => (x.turn.secret === x.turn.target ? "target" : "other") === x.heard).length;
     return (
       <main className="kid center">
-        <Reward before={before} />
+        <Reward before={before} say={`${got} ${got === 1 ? "secret" : "secrets"} got through!`} />
         <h1>{got} {got === 1 ? "secret" : "secrets"} got through!</h1>
         <button className="btn big" onClick={() => go("home")}>Done</button>
       </main>

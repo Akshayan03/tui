@@ -3,8 +3,8 @@ import { BackupError, lastBackup, MIN_PASSWORD, noteBackup, seal, unseal, type C
 import { mergeCases, setSampleCases } from "../logic/caseload";
 import { howToKeep, install } from "../logic/keep";
 import { findHomework } from "../logic/share";
-import { getState, isSample, restore } from "../logic/store";
-import { day, go } from "./bits";
+import { isHere, restore } from "../logic/store";
+import { day, go, names } from "./bits";
 import { Icon } from "./Icon";
 
 /** Phones and tablets hand files over through the share sheet. Computers save them. */
@@ -73,7 +73,7 @@ export function OpenBackup() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  /** Opened, but there is already a child here, so a grown-up has to say it may be replaced. */
+  /** Opened, but a child in it is already here, so a grown-up has to say they may be replaced. */
   const [waiting, setWaiting] = useState<Extract<Contents, { kind: "family" }> | null>(null);
   const use = (c: Contents) => {
     if (c.kind === "study") return setError("Those are recordings for a scoring study. Open them from the Therapist page, under Scoring study.");
@@ -81,7 +81,7 @@ export function OpenBackup() {
     else {
       // Opened from inside the demo, its invented children must not stay behind in a real family's list.
       setSampleCases([]);
-      restore(c.state);
+      if (!restore([c.state, ...(c.others ?? [])])) return setError("There isn't enough room on this device for that.");
     }
     go(c.kind === "caseload" ? "therapist" : "home");
   };
@@ -91,8 +91,7 @@ export function OpenBackup() {
     setError("");
     try {
       const contents = await unseal(await file!.text(), password);
-      const here = getState();
-      if (contents.kind === "family" && here.child && !isSample(here)) setWaiting(contents);
+      if (contents.kind === "family" && [contents.state, ...(contents.others ?? [])].some(isHere)) setWaiting(contents);
       else use(contents);
     } catch (x) {
       setError(x instanceof BackupError ? WRONG[x.reason] : "That file couldn't be read.");
@@ -102,7 +101,7 @@ export function OpenBackup() {
   if (waiting)
     return (
       <div className="notice stack">
-        <p>This replaces {getState().child?.nickname}'s practice on this device with {waiting.state.child?.nickname}'s, from {day(waiting.t)}.</p>
+        <p>{names([waiting.state, ...(waiting.others ?? [])].filter(isHere))} already {waiting.others?.length ? "have" : "has"} practice on this device. This puts it back to how it was on {day(waiting.t)}.</p>
         <div className="row">
           <button className="btn danger" onClick={() => use(waiting)}>Replace</button>
           <button className="btn quiet" onClick={() => setWaiting(null)}>Keep what's here</button>

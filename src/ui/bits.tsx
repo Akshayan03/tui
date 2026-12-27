@@ -3,7 +3,7 @@ import { NEED_IDS, NEEDS, type Need } from "../logic/needs";
 import { INFO, SOUND_GROUPS, type Sound } from "../logic/sounds";
 import { useAiReady } from "../logic/client";
 import { getState, isSample } from "../logic/store";
-import type { Permissions } from "../logic/types";
+import type { AppState, Permissions } from "../logic/types";
 import { Icon } from "./Icon";
 
 export const go = (view: string) => {
@@ -106,6 +106,12 @@ export function NeedPicker({ value, set }: { value: Need[]; set: (v: Need[]) => 
     </label>
   ));
 }
+
+/** "Mika", "Mika and Sam", or "Mika, Sam and Lee". */
+export const names = (kids: AppState[]): string => {
+  const all = kids.map((k) => k.child!.nickname);
+  return all.length < 2 ? all.join("") : `${all.slice(0, -1).join(", ")} and ${all.at(-1)}`;
+};
 
 /** "Dec 21", in the reader's own language. */
 export const day = (t: number) => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });

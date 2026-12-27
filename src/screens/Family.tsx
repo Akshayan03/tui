@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
+import { readsAloud } from "../audio/tell";
 import { byDay } from "../logic/chain";
 import { getSummary, useAiReady } from "../logic/client";
 import { noteBackup } from "../logic/backup";
-import { deleteAllClips } from "../logic/clips";
 import type { TextReply } from "../logic/api";
 import { CUES } from "../logic/content";
 import { EXPECTED_BY, readiness } from "../logic/norms";
 import { SCENARIOS } from "../logic/scenarios";
-import { deleteEverything, isSample, update, useApp } from "../logic/store";
+import { FACES, faceOf } from "../logic/faces";
+import { deleteChild, deleteMyClips, isSample, switchTo, update, useApp, useKids } from "../logic/store";
 import { builtInSummary, weeklyStats } from "../logic/summaries";
 import { ladderFor, NEEDS } from "../logic/needs";
 import { guessScore, makeReport, newCode, reportLink } from "../logic/share";
@@ -23,11 +24,12 @@ import { ShareBox } from "../ui/ShareBox";
 import { Trend } from "../ui/Trend";
 import { Week } from "../ui/Week";
 import { Privacy } from "./Privacy";
-import { AiChoices, Back, day, go, NeedPicker, SoundPicker, Toggle, WrittenBy } from "../ui/bits";
+import { AiChoices, Back, day, go, names, NeedPicker, SoundPicker, Toggle, WrittenBy } from "../ui/bits";
 
 export function Family() {
   const app = useApp();
   const child = app.child!;
+  const kids = useKids();
   const permissions = app.permissions!;
   const stats = useMemo(() => weeklyStats(app, Date.now()), [app]);
   const [summary, setSummary] = useState<TextReply | null>(null);
@@ -46,6 +48,11 @@ export function Family() {
   return (
     <main className="adult">
       <Back />
+      {kids.length > 1 && (
+        <div className="tabs" role="group" aria-label="Children">
+          {kids.map((k, i) => <button key={k.kid} aria-pressed={k.kid === app.kid} onClick={() => switchTo(k.kid)}><span aria-hidden="true">{faceOf(k, i)}</span> {k.child!.nickname}</button>)}
+        </div>
+      )}
       <h1>{child.nickname}'s week {isSample(app) && <span className="tag">Sample data</span>}</h1>
       <section className="summary">
         <Week days={week(app, now)} goal={app.homework?.days ?? 3} />
@@ -147,9 +154,9 @@ export function Family() {
       {!isSample(app) && (
         <section>
           <h2>Keep it safe</h2>
-          <p>{child.nickname}'s practice lives only on this device. A backup lets you move it to another one. Recordings stay behind.</p>
+          <p>{names(kids)}'s practice lives only on this device. A backup lets you move it to another one. Recordings stay behind.</p>
           <KeepHint started />
-          <SaveBackup kind="family" make={() => ({ kind: "family", t: Date.now(), state: app })} />
+          <SaveBackup kind="family" make={() => ({ kind: "family", t: Date.now(), state: app, others: kids.filter((k) => k.kid !== app.kid) })} />
           <details>
             <summary>Open a backup</summary>
             <OpenBackup />
@@ -157,9 +164,21 @@ export function Family() {
         </section>
       )}
 
+      {!isSample(app) && (
+        <section>
+          <h2>Brothers and sisters</h2>
+          {kids.length > 1 && <div className="row faces-small" role="group" aria-label={`${child.nickname}'s animal`}>{FACES.map((f) => <button key={f} type="button" className="face-chip" aria-label={`Animal ${f}`} aria-pressed={faceOf(app, kids.indexOf(app)) === f} onClick={() => update(() => ({ child: { ...child, face: f } }))}>{f}</button>)}</div>}
+          <p>Each child gets their own sounds, homework and tree.</p>
+          <button className="btn quiet" onClick={() => go("new")}><Icon name="plus" /> Add a child</button>
+        </section>
+      )}
+
       <section>
         <h2>Comfort</h2>
-        <div className="stack"><ComfortPicker /></div>
+        <div className="stack">
+          <Toggle on={readsAloud(child)} set={(aloud) => update(() => ({ child: { ...child, aloud } }))} title={`Read aloud to ${child.nickname}`}>Tui says what the screen says, with a soft chime for good news.</Toggle>
+          <ComfortPicker />
+        </div>
       </section>
 
       <section>
@@ -168,19 +187,19 @@ export function Family() {
         <div className="stack">
           <Toggle on={permissions.keepClips} set={(v) => {
             update(() => ({ permissions: { ...permissions, keepClips: v } }));
-            if (!v) void deleteAllClips().then(() => update((s) => ({ trials: s.trials.map((t) => (t.hasClip ? { ...t, hasClip: false } : t)) })));
+            if (!v) void deleteMyClips().then(() => update((s) => ({ trials: s.trials.map((t) => (t.hasClip ? { ...t, hasClip: false } : t)) })));
           }} title="Keep recordings for our therapist">On this device, for 30 days. Turning this off deletes them now.</Toggle>
           <AiChoices value={permissions} set={(v) => update(() => ({ permissions: { ...permissions, ...v } }))} />
           {confirming ? (
             <div className="notice">
               <p>This deletes {child.nickname}'s practice, recordings and settings from this device. It can't be undone.</p>
               <div className="row">
-                <button className="btn danger" onClick={() => (noteBackup("family", undefined), void deleteEverything().then(() => go("home")))}>Delete everything</button>
+                <button className="btn danger" onClick={() => (kids.length < 2 && noteBackup("family", undefined), void deleteChild().then(() => go("home")))}>Delete {kids.length > 1 ? child.nickname : "everything"}</button>
                 <button className="btn quiet" onClick={() => setConfirming(false)}>Keep it</button>
               </div>
             </div>
           ) : (
-            <button className="btn quiet" onClick={() => setConfirming(true)}>Delete everything</button>
+            <button className="btn quiet" onClick={() => setConfirming(true)}>Delete {kids.length > 1 ? `${child.nickname}'s data` : "everything"}</button>
           )}
         </div>
       </section>

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { setSampleCases } from "../logic/caseload";
 import { DEMO_STEPS } from "../logic/demo";
 import { sampleCases, sampleState } from "../logic/sample";
-import { deleteEverything, isSample, startDemo, useApp } from "../logic/store";
+import { deleteChild, isSample, startDemo, useApp } from "../logic/store";
 import { go } from "./bits";
 import { Icon } from "./Icon";
 
@@ -17,7 +17,7 @@ export function openDemo(): boolean {
 
 export const closeDemo = async () => {
   setSampleCases([]);
-  await deleteEverything();
+  await deleteChild();
   go("home");
 };
 

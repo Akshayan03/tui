@@ -8,7 +8,7 @@ import { agreement as checkAgreement, PATTERNS, patternOf, type CheckResult } fr
 import { CONTENT } from "../logic/content";
 import type { CaseRow } from "../logic/sample";
 import { applyHomework, findReport, guessScore, homeworkLink, makeReport, newCode, pointsFrom, statsFrom } from "../logic/share";
-import { isSample, newId, update, updateTrial, useApp } from "../logic/store";
+import { isSample, newId, switchTo, update, updateTrial, useApp, useKids } from "../logic/store";
 import { makeStudy } from "../logic/study";
 import { weeklyStats } from "../logic/summaries";
 import { triage } from "../logic/triage";
@@ -22,10 +22,12 @@ import { ShareBox } from "../ui/ShareBox";
 import { Trend } from "../ui/Trend";
 import { HomeworkEditor } from "./HomeworkEditor";
 
+/** Children on this device are told apart from a therapist's own list by this. */
+const HERE = "this-";
 function thisChild(app: AppState, now: number): CaseRow {
   const last = app.trials.at(-1)?.t;
   return {
-    id: "this", name: app.child!.nickname, age: app.child!.age, sample: false,
+    id: HERE + app.kid, name: app.child!.nickname, age: app.child!.age, sample: false,
     daysSince: last ? Math.floor((now - last) / 86_400_000) : null, stats: weeklyStats(app, now),
   };
 }
@@ -33,17 +35,21 @@ function thisChild(app: AppState, now: number): CaseRow {
 export function Therapist({ open }: { open?: string }) {
   const app = useApp();
   const cases = useCases();
+  const kids = useKids();
   const [adding, setAdding] = useState<"child" | "report" | null>(null);
   // Coming back from the child just added, the form has done its job.
   useEffect(() => setAdding(null), [open]);
-  if (open === "this" && app.child) return <Case back={() => go("therapist")} />;
+  const here = open === "this" ? app.kid : open?.startsWith(HERE) ? open.slice(HERE.length) : null;
+  useEffect(() => {
+    if (here !== null) switchTo(here);
+  }, [here]);
+  if (here !== null && app.child && here === app.kid) return <Case back={() => go("therapist")} />;
   const one = cases.find((c) => c.id === open);
   if (one) return <RemoteCase key={one.id} c={one} />;
   const now = Date.now();
   const mine = cases.filter((c) => !c.sample);
-  const concern = app.talks.some((t) => t.concern);
-  const rows = [...(app.child ? [thisChild(app, now)] : []), ...cases.map((c) => rowFor(c, now))]
-    .map((c) => ({ c, t: triage(c, c.id === "this" && concern) }))
+  const rows = [...kids.map((k) => ({ c: thisChild(k, now), concern: k.talks.some((t) => t.concern) })), ...cases.map((c) => ({ c: rowFor(c, now), concern: false }))]
+    .map(({ c, concern }) => ({ c, t: triage(c, concern) }))
     .sort((a, b) => a.t.rank - b.t.rank);
   return (
     <main className="adult wide">
@@ -71,9 +77,9 @@ export function Therapist({ open }: { open?: string }) {
               <tbody>
                 {rows.map(({ c, t }) => (
                   <tr key={c.id} onClick={() => go(`therapist/${c.id}`)}>
-                    <td><button className="link strong" onClick={(e) => (e.stopPropagation(), go(`therapist/${c.id}`))}>{c.name}</button><small>{c.age} years{(c.sample || (c.id === "this" && isSample(app))) && ", invented"}</small></td>
+                    <td><button className="link strong" onClick={(e) => (e.stopPropagation(), go(`therapist/${c.id}`))}>{c.name}</button><small>{c.age} years{(c.sample || (c.id.startsWith(HERE) && isSample(app))) && ", invented"}</small></td>
                     <td><span className={`status s${t.rank}`}>{t.label}</span><small>{t.why}</small></td>
-                    <td>{c.stats.sounds.map((s) => `${SOUND_LABEL[s.sound]}, ${s.level.toLowerCase()}`).join("; ") || (c.id === "this" ? "Talk Time" : "No homework yet")}</td>
+                    <td>{c.stats.sounds.map((s) => `${SOUND_LABEL[s.sound]}, ${s.level.toLowerCase()}`).join("; ") || (c.id.startsWith(HERE) ? "Talk Time" : "No homework yet")}</td>
                     <td>{c.stats.days} {c.stats.days === 1 ? "day" : "days"}, {c.stats.minutes} min</td>
                     <td>{c.stats.sounds.map((s) => (s.percent === null ? "Too few tries" : `${s.percent}%`)).join("; ")}</td>
                   </tr>

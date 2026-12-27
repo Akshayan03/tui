@@ -52,7 +52,7 @@ describe("a family's backup", () => {
   });
   it("asks for a new warm-up and doesn't promise recordings it doesn't have", () => {
     const f = family();
-    restore({ ...f.state, trials: f.state.trials.map((t) => ({ ...t, hasClip: true })) });
+    restore([{ ...f.state, trials: f.state.trials.map((t) => ({ ...t, hasClip: true })) }]);
     expect(getState().child?.nickname).toBe("Mika");
     expect(getState().trials.length).toBe(f.state.trials.length);
     expect(getState().voice).toBeNull();

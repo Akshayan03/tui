@@ -3,7 +3,8 @@ import { activitiesFor } from "../logic/needs";
 import { readiness } from "../logic/norms";
 import { hasPairs } from "../logic/pairs";
 import { SCENARIOS } from "../logic/scenarios";
-import { useApp } from "../logic/store";
+import { faceOf } from "../logic/faces";
+import { useApp, useKids } from "../logic/store";
 import { inWords } from "../logic/sounds";
 import { visitorsFor } from "../logic/tree";
 import { isScored, SOUND_LABEL } from "../logic/types";
@@ -22,6 +23,7 @@ const Ring = ({ part }: { part: number }) => (
 export function Home() {
   const app = useApp();
   const child = app.child!;
+  const kids = useKids();
   const now = Date.now();
   const today = trialsToday(app.trials, now);
   const done = doneForToday(app.trials, now);
@@ -41,12 +43,15 @@ export function Home() {
       return { id: s as string, face: SOUND_LABEL[s], letter: true, text: `${cap(inWords(s))}, ${Math.min(n, rounds)} of ${rounds}`, label: `${inWords(s)}: ${Math.min(n, rounds)} of ${rounds} rounds done`, part: n / rounds, open: () => go(isScored(s) && !app.voice ? "warmup" : `practice/${s}`) };
     }),
     ...(guessing.length ? [{ id: "guess", face: "🤫", letter: false, text: "Guess Game", label: "Guess Game", part: app.guesses.some((g) => isToday(g.t)) ? 1 : 0, open: () => go("guess") }] : []),
+    // Put off at setup. It stays here until it's done, because the plan is built on it.
+    ...(!app.checks.length && !child.hasTherapist && !child.needs.includes("quiet") ? [{ id: "check", face: "🦜", letter: false, text: "Copycat", label: "Copycat, the speech check", part: 0, open: () => go("check") }] : []),
     { id: "talk", face: scene?.emoji ?? "💬", letter: false, text: scene && !talked ? scene.title : "Talk Time", label: `Talk Time${scene && !talked ? `: ${scene.title}` : ""}`, part: talked ? 1 : 0, open: () => go("talk") },
   ];
   const mine = activitiesFor(child.needs, child.hasTherapist).length > 0;
   return (
     <main className="home">
       <div className="sky">
+        {kids.length > 1 && <button className="me" aria-label={`Playing as ${child.nickname}. Change who's playing`} onClick={() => go("who")}><span aria-hidden="true">{faceOf(app, kids.indexOf(app))}</span></button>}
         <button className="tree-button" onClick={() => go("tree")} aria-label={`Your tree: ${app.tree.flowers} flowers, ${visitorsFor(app.tree.flowers).length} visitors`}>
           <Tree flowers={app.tree.flowers} happy />
         </button>

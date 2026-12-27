@@ -3,7 +3,7 @@ import { askAiStatus } from "./logic/client";
 import { getCases } from "./logic/caseload";
 import { expireClips } from "./logic/clips";
 import { askToKeep } from "./logic/keep";
-import { isSample, prune, update, useApp } from "./logic/store";
+import { isSample, tidy, useApp, useKids } from "./logic/store";
 import type { AppState } from "./logic/types";
 import { Check } from "./screens/Check";
 import { Family } from "./screens/Family";
@@ -19,12 +19,13 @@ import { Talk } from "./screens/Talk";
 import { Therapist } from "./screens/Therapist";
 import { TreePage } from "./screens/TreePage";
 import { WarmUp } from "./screens/WarmUp";
+import { asksWho, Who } from "./screens/Who";
 import { go, GrownUpGate } from "./ui/bits";
 import { DemoBar, openDemo } from "./ui/DemoBar";
 import { Tui } from "./ui/Tui";
 
 const view = () => location.hash.slice(1) || "home";
-const TITLES: Record<string, string> = { practice: "Sound practice", guess: "Guess Game", talk: "Talk Time", mytalk: "My Talk", tree: "Your tree", family: "Family", therapist: "Therapist", check: "Speech check", warmup: "Warm up", privacy: "Privacy", study: "Scoring study" };
+const TITLES: Record<string, string> = { practice: "Sound practice", guess: "Guess Game", talk: "Talk Time", mytalk: "My Talk", tree: "Your tree", family: "Family", therapist: "Therapist", check: "Speech check", warmup: "Warm up", privacy: "Privacy", study: "Scoring study", who: "Who's playing?", new: "Add a child" };
 
 /** A crash should never leave a child looking at an empty page. */
 class Recover extends Component<{ children: ReactNode }, { broken: boolean }> {
@@ -53,7 +54,7 @@ function Screens() {
     const change = () => {
       const next = view();
       // Leaving the adult pages locks them again.
-      if (!/^(family|therapist|report|study)/.test(next)) sessionStorage.removeItem("grown-up");
+      if (!/^(family|therapist|report|study|new)/.test(next)) sessionStorage.removeItem("grown-up");
       setAt(next);
     };
     addEventListener("hashchange", change);
@@ -61,10 +62,8 @@ function Screens() {
   }, []);
   useEffect(() => {
     void askAiStatus();
-    update((s) => prune(s, Date.now()));
-    void expireClips(Date.now())
-      .then((gone) => gone.length && update((s) => ({ trials: s.trials.map((t) => (gone.includes(t.id) ? { ...t, hasClip: false } : t)) })))
-      .catch(() => {});
+    tidy(Date.now());
+    void expireClips(Date.now()).catch(() => {});
   }, []);
 
   const worthKeeping = (app.child !== null && !isSample(app)) || getCases().some((c) => !c.sample);
@@ -84,7 +83,7 @@ function Screens() {
     }
     started.current = true;
   }, [page]);
-  return <><Page page={page} arg={arg} app={app} /><DemoBar at={at} /></>;
+  return <><Page key={app.kid} page={page} arg={arg} app={app} /><DemoBar at={at} /></>;
 }
 
 function OpenDemo() {
@@ -101,6 +100,8 @@ function OpenDemo() {
 }
 
 function Page({ page, arg, app }: { page: string; arg?: string; app: AppState }) {
+  const kids = useKids();
+  const [asking, setAsking] = useState(asksWho);
   if (page === "privacy") return <Privacy />;
   if (page === "demo") return <OpenDemo />;
   if (page === "homework" && arg) return <HomeworkIn code={arg} />;
@@ -109,6 +110,8 @@ function Page({ page, arg, app }: { page: string; arg?: string; app: AppState })
   if (page === "therapist") return <GrownUpGate key="t"><Therapist open={arg} /></GrownUpGate>;
   if (page === "study") return <GrownUpGate key="s"><Study /></GrownUpGate>;
   if (!app.child || !app.permissions) return <Setup />;
+  if (page === "new") return <GrownUpGate key="n"><Setup another /></GrownUpGate>;
+  if (kids.length > 1 && (page === "who" || (page === "home" && asking))) return <Who done={() => setAsking(false)} />;
   // New families start with the speech check, unless a therapist has already chosen the sounds.
   if (page === "check" || (!app.checks.length && !app.skippedCheck)) return <Check key={app.checks.length} />;
   switch (page) {

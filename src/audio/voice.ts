@@ -22,11 +22,12 @@ let turn = 0;
 export const sayable = (text: string) => text.replace(/\bTui\b/g, "Tooey");
 
 /** Speaks aloud with the device's own voice. Resolves when finished, or at once if speech is unavailable. */
-export async function speak(text: string, options: { rate?: number; onWord?: (charIndex: number) => void } = {}): Promise<void> {
+export async function speak(text: string, options: { rate?: number; after?: number; onWord?: (charIndex: number) => void } = {}): Promise<void> {
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const mine = ++turn;
   await voicesReady();
+  if (options.after) await new Promise((r) => setTimeout(r, options.after));
   const voice = pickVoice();
   // The words are always on screen too, so silence is better than a voice that sends them away.
   if (!voice || mine !== turn) return;
@@ -68,6 +69,29 @@ export async function hiss(sound: "s" | "sh" = "s"): Promise<void> {
   source.start();
   await new Promise((r) => setTimeout(r, seconds * 1000));
   void ctx.close();
+}
+
+const CHIMES = { good: [659, 988], flower: [523, 659, 784], visitor: [523, 659, 784, 1047] };
+/** A few soft notes, for good news only. There is no sound for getting one wrong. */
+export function chime(kind: keyof typeof CHIMES) {
+  try {
+    const ctx = new AudioContext();
+    const notes = CHIMES[kind];
+    notes.forEach((frequency, i) => {
+      const at = ctx.currentTime + 0.02 + i * 0.11;
+      const note = new OscillatorNode(ctx, { type: "sine", frequency });
+      const gain = new GainNode(ctx, { gain: 0 });
+      gain.gain.setValueAtTime(0, at);
+      gain.gain.linearRampToValueAtTime(0.12, at + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, at + 0.5);
+      note.connect(gain).connect(ctx.destination);
+      note.start(at);
+      note.stop(at + 0.55);
+      if (i === notes.length - 1) note.onended = () => void ctx.close();
+    });
+  } catch {
+    // Only decoration.
+  }
 }
 
 export const sayItem = (item: { text: string; speak?: string | null }): Promise<void> =>

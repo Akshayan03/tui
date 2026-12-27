@@ -29,21 +29,19 @@ interface Clip extends Recording {
 }
 
 export const saveClip = (id: string, rec: Recording) => run("readwrite", (s) => s.put({ ...rec, t: Date.now() } satisfies Clip, id));
-export const deleteAllClips = () => run("readwrite", (s) => s.clear());
 export const loadClip = (id: string) => run<Clip | undefined>("readonly", (s) => s.get(id));
 
-/** Deletes clips past the retention limit. Returns their ids. */
-export async function expireClips(now: number): Promise<string[]> {
-  const ids = (await run("readonly", (s) => s.getAllKeys())) as string[];
-  const gone: string[] = [];
-  for (const id of ids) {
+const ids = async () => (await run("readonly", (s) => s.getAllKeys())) as string[];
+export async function deleteClips(which: (id: string) => boolean) {
+  for (const id of await ids()) if (which(id)) await run("readwrite", (s) => s.delete(id));
+}
+
+/** Deletes every child's clips past the limit. */
+export async function expireClips(now: number) {
+  for (const id of await ids()) {
     const clip = await loadClip(id);
-    if (clip && clip.t < now - CLIP_DAYS * 86_400_000) {
-      await run("readwrite", (s) => s.delete(id));
-      gone.push(id);
-    }
+    if (clip && clip.t < now - CLIP_DAYS * 86_400_000) await run("readwrite", (s) => s.delete(id));
   }
-  return gone;
 }
 
 export async function playClip(id: string): Promise<boolean> {

@@ -12,6 +12,7 @@ for _ in $(seq 40); do curl -s -o /dev/null http://127.0.0.1:8790 && break; slee
 failed=0
 echo "== Homework and practice, Chrome"; node scripts/browser/flows.mjs || failed=1
 echo "== Backups and the scoring study, Chrome"; node scripts/browser/keep.mjs || failed=1
+echo "== Brothers and sisters, two tabs, the garden, Chrome"; node scripts/browser/family.mjs || failed=1
 if [ "$(uname)" = Darwin ] && command -v xcrun > /dev/null; then
   echo "== Safari's engine"
   xcrun swiftc -module-cache-path "$OUT/swift" scripts/browser/safari.swift -o "$OUT/safari" 2> "$OUT/swift.log" && "$OUT/safari" http://127.0.0.1:8790 "$OUT" || { failed=1; grep error "$OUT/swift.log"; }

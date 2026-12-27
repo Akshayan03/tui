@@ -1,5 +1,5 @@
 import type { Verdict } from "../engine/score";
-import type { Level, Trial } from "./types";
+import type { Level, Sound, Trial } from "./types";
 
 /**
  * Practice rules, adapted from Speech Motor Chaining as used in the ChainingAI trial
@@ -40,6 +40,21 @@ export function showsFeedback(level: Level, indexInBlock: number): boolean {
 
 /** From words up, the child judges first. Self-monitoring is what carries over to real talk. */
 export const asksSelfRating = (level: Level): boolean => level >= 2;
+
+/**
+ * What to say this round. Whatever has waited longest comes first, so no two days open with the same words. One word
+ * that didn't come out last time gets another go, second in line, so a round never starts with a hard one.
+ */
+export function deal<T extends { text: string }>(items: T[], trials: Trial[], sound: Sound, level: Level): T[] {
+  const last = new Map<string, Trial>();
+  for (const t of trials) if (t.sound === sound && t.level === level && t.verdict !== "close") last.set(t.text, t);
+  const when = (x: T) => last.get(x.text)?.t ?? 0;
+  const fresh = [...items].sort((a, b) => when(a) - when(b));
+  const again = fresh.find((x) => last.get(x.text)?.verdict === "not-yet");
+  if (!again || fresh.length <= BLOCK || fresh.indexOf(again) < BLOCK) return fresh;
+  const rest = fresh.filter((x) => x !== again);
+  return [rest[0], again, ...rest.slice(1)];
+}
 
 const startOfDay = (t: number) => new Date(t).setHours(0, 0, 0, 0);
 

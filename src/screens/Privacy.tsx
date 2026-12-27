@@ -18,7 +18,7 @@ export function Privacy({ back = () => go("home") }: { back?: () => void }) {
       <section>
         <h2>On this device only</h2>
         <ul>
-          <li><strong>Nickname, age, interests, chosen sounds</strong> and what you told us you notice about their speech, to set up practice.</li>
+          <li><strong>Nickname, animal, age, interests, chosen sounds</strong> and what you told us you notice about their speech, to set up practice.</li>
           <li><strong>Practice and speech check results</strong>, for {KEEP_DAYS} days. The latest speech check stays as long as you use Tui, because the plan is built on it.</li>
           <li><strong>Two measurements of your child's voice</strong> from the warm-up, so scoring fits their voice. They are averages used for scoring and are never used to recognize who is speaking.</li>
           <li><strong>Recordings</strong>, only if you turn them on, for {CLIP_DAYS} days. Otherwise sound is scored in memory and thrown away.</li>
