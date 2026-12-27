@@ -63,7 +63,10 @@ export function Toggle({ on, set, title, children }: { on: boolean; set: (v: boo
   );
 }
 
+/** Only worth saying where AI could have written it. */
 export function WrittenBy({ source }: { source: "ai" | "built-in" }) {
+  const ready = useAiReady();
+  if (!ready && source !== "ai") return null;
   return <span className="tag">{source === "ai" ? "Written by AI" : "Built-in template"}</span>;
 }
 

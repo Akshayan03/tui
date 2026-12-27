@@ -80,6 +80,11 @@ await p.goto(`${URL}/#family`); await gate(p).catch(() => {}); await p.waitForSe
 await p.click("button:has-text(\"Delete Sam's data\")"); await p.click("button:has-text('Delete Sam')"); await p.waitForSelector("text=Hi, Mika!"); s = await saved(p);
 ok("only Sam is gone", s.here.child.nickname === "Mika" && !s.others.length);
 
+// 6b. A homework link opened in the middle of the demo
+const c2 = await b.newContext(); const d = await c2.newPage(); d.setDefaultTimeout(12000); await d.goto(`${URL}/#demo`); await d.waitForSelector(".jobs"); await d.goto(homework("leocode2345", "k", "Hi Leo")); await d.waitForSelector("text=Homework from your therapist");
+ok("the demo can show the whole loop in one browser", await d.isVisible("text=Use this for Mika")); await d.click("text=It's for another child"); await d.fill("input[maxlength='24']", "Leo"); await d.click("text=Continue"); await d.click("text=Continue"); await d.check("text=I am this child's parent"); await d.click("button:has-text('Start')"); await d.waitForSelector("text=Hi, Leo!");
+const left = await d.evaluate(() => localStorage["hoomi-v1"] + localStorage["tui-others-v1"] + localStorage["tui-caseload-v1"]); ok("a real child replaces the invented ones", left.includes("Leo") && !/Mika|sample/.test(left)); await c2.close();
+
 // 7. Offline after one visit, even pages nobody opened, and wifi that hangs
 const c3 = await b.newContext(); const o = await c3.newPage(); o.setDefaultTimeout(12000); await o.goto(`${URL}/#demo`); await o.waitForSelector(".jobs");
 await o.waitForFunction(async () => { const want = await fetch("/app-files.json").then((r) => r.json()); const kept = (await (await caches.open("tui-app-v1")).keys()).map((r) => new URL(r.url).pathname); return want.every((f) => kept.includes(f)); }); ok("one visit keeps the whole app", true);

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { addCase, fileReport, getCases, updateCase, useCases } from "../logic/caseload";
 import { applyHomework, readHomework, readReport, type Homework, type Report } from "../logic/share";
 import { faceOf } from "../logic/faces";
-import { isSample, switchTo, update, useKids } from "../logic/store";
+import { switchTo, update, useKids } from "../logic/store";
 import { SOUND_LABEL } from "../logic/types";
 import { howToKeep } from "../logic/keep";
 import { KeepHint } from "../ui/Backup";
@@ -29,7 +29,7 @@ const Broken = () => (
 );
 
 export function HomeworkIn({ code }: { code: string }) {
-  const kids = useKids().filter((k) => !isSample(k));
+  const kids = useKids();
   const [copied, setCopied] = useState(false);
   const h = readHomework(code);
   if (!h) return <Broken />;

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { setSampleCases } from "../logic/caseload";
 import { EXPECTED_BY, NO_FLAGS, readiness, referralReasons, type Flags } from "../logic/norms";
 import { ladderFor, NEEDS } from "../logic/needs";
 import { howToKeep } from "../logic/keep";
@@ -30,6 +31,8 @@ export function Setup({ another = false }: { another?: boolean }) {
   const [full, setFull] = useState(false);
   const start = () => {
     if (!beginChild({ child, ladder: ladderFor(child.needs), permissions: { consentAt: Date.now(), keepClips, ...ai } })) return setFull(true);
+    // Started from inside the demo: its invented children must not stay in a real list.
+    setSampleCases([]);
     if (homework) {
       update((s) => applyHomework(s, homework));
       clearWaiting();
